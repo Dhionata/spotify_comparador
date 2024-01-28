@@ -21,7 +21,7 @@ dependencies {
     implementation("org.slf4j:slf4j-simple:2.0.9")
     implementation("commons-codec:commons-codec:1.15")
     implementation("io.ktor:ktor-client-cio:2.3.6")
-    implementation("io.ktor:ktor-client-content-negotiation:2.3.6")
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.6")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.5.0")
     implementation("org.apache.commons:commons-text:1.10.0")
