@@ -18,7 +18,7 @@ dependencies {
     implementation("io.ktor:ktor-client-apache:2.3.6") {
         exclude("commons-codec", "commons-codec")
     }
-    implementation("org.slf4j:slf4j-simple:2.0.9")
+    implementation("org.slf4j:slf4j-simple:2.0.11")
     implementation("commons-codec:commons-codec:1.15")
     implementation("io.ktor:ktor-client-cio:2.3.6")
     implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
