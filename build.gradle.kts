@@ -19,7 +19,7 @@ dependencies {
         exclude("commons-codec", "commons-codec")
     }
     implementation("org.slf4j:slf4j-simple:2.0.9")
-    implementation("commons-codec:commons-codec:1.15")
+    implementation("commons-codec:commons-codec:1.16.0")
     implementation("io.ktor:ktor-client-cio:2.3.6")
     implementation("io.ktor:ktor-client-content-negotiation:2.3.7")
     implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.6")
