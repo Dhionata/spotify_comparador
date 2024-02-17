@@ -1,0 +1,58 @@
+import Client.client
+import io.ktor.client.call.*
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
+import io.ktor.util.*
+import javax.swing.JOptionPane
+import kotlin.system.exitProcess
+
+@OptIn(InternalAPI::class)
+object SpotifyResponse {
+
+    suspend fun getResponse(): HttpResponse {
+        lateinit var url: String
+        lateinit var playlistId: String
+        lateinit var response: HttpResponse
+
+        do {
+            url = JOptionPane.showInputDialog("Insira a URL da playlist")
+
+            if (url.isBlank()) {
+                exitProcess(url.isBlank().hashCode())
+            }
+
+            val token = getAccessToken()
+            playlistId = url.split("/").last() // Extrai a ID da playlist da URL
+
+            response = client.get("https://api.spotify.com/v1/playlists/$playlistId/tracks") {
+                headers {
+                    append("Authorization", "Bearer $token")
+                }
+            }
+
+            if (response.status == HttpStatusCode.NotFound) {
+                JOptionPane.showMessageDialog(
+                    null, "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente."
+                )
+            }
+        } while (response.status == HttpStatusCode.NotFound)
+        return response
+    }
+
+    @OptIn(InternalAPI::class)
+    suspend fun getAccessToken(): String {
+        val clientId = "REDACTED_SPOTIFY_CLIENT_ID_00000" // Substitua pelo seu Client ID
+        val clientSecret = "REDACTED_SPOTIFY_CLIENT_SECRET_0" // Substitua pelo seu Client Secret
+
+        val tokenResponse: HttpResponse = client.post("https://accounts.spotify.com/api/token") {
+            header(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded)
+            header(HttpHeaders.Authorization, "Basic ${"$clientId:$clientSecret".encodeBase64()}")
+            body = listOf(
+                "grant_type" to "client_credentials"
+            ).formUrlEncode()
+        }
+
+        return tokenResponse.body<SpotifyTokenResponse>().access_token
+    }
+}
