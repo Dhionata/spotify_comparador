@@ -5,21 +5,21 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
 import javax.swing.JOptionPane
-import kotlin.system.exitProcess
 
-@OptIn(InternalAPI::class)
-object SpotifyResponse {
+object SpotifyResponse : ISpotifyResponse {
 
-    suspend fun getResponse(): HttpResponse {
-        lateinit var url: String
+    override suspend fun httpResponse(urlParameter: String): HttpResponse {
+        var url: String = urlParameter
         lateinit var playlistId: String
         lateinit var response: HttpResponse
 
         do {
-            url = JOptionPane.showInputDialog("Insira a URL da playlist")
+            if (url == "") {
+                url = JOptionPane.showInputDialog("Insira a URL da playlist")
+            }
 
             if (url.isBlank()) {
-                exitProcess(url.isBlank().hashCode())
+                throw Exception("URL/link não pode ser vazio.")
             }
 
             val token = getAccessToken()
@@ -41,7 +41,7 @@ object SpotifyResponse {
     }
 
     @OptIn(InternalAPI::class)
-    suspend fun getAccessToken(): String {
+    override suspend fun getAccessToken(): String {
         val clientId = "5cfcd66819094d43b95101fa3e530781" // Substitua pelo seu Client ID
         val clientSecret = "b280e3de2c7a49b581ffd43e949b474b" // Substitua pelo seu Client Secret
 
@@ -55,4 +55,9 @@ object SpotifyResponse {
 
         return tokenResponse.body<SpotifyTokenResponse>().access_token
     }
+}
+
+interface ISpotifyResponse {
+    suspend fun getAccessToken(): String
+    suspend fun httpResponse(urlParameter: String = ""): HttpResponse
 }
