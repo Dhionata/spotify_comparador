@@ -7,32 +7,24 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 object RequestSpotifySongs {
-    suspend fun makeRequest(): List<String> {
-        val responseBody = SpotifyResponse.getResponse().body<String>()
-        val json = responseBody.let { Json.parseToJsonElement(it).jsonObject }
+    suspend fun makeRequest(iSpotifyResponse: ISpotifyResponse, url: String = ""): List<String> {
+        var responseBody = iSpotifyResponse.httpResponse(url).body<String>()
+        var json = responseBody.let { Json.parseToJsonElement(it).jsonObject }
         val tracksElement = json["tracks"]?.jsonObject
 
-        if (tracksElement == null) {
-            throw RuntimeException("tracksElement is \n$tracksElement")
-        }
-
-        if (tracksElement["items"] == null) {
-            throw RuntimeException("tracksElement[items] is \n${tracksElement["items"]}")
-        }
-
-        val items = tracksElement["items"]?.jsonArray
+        var itens = tracksElement!!["items"]?.jsonArray
 
         val songNames = mutableListOf<String>()
-        songNames += items!!.mapNotNull { item ->
+        songNames += itens!!.mapNotNull { item ->
             val track = item.jsonObject["track"]!!.jsonObject
             val name = track["name"]!!.jsonPrimitive.content
             name
         }
 
         //o segundo next vem com "items" e cada item tem "track"  que tem "name"
-        val next = tracksElement["next"]?.jsonPrimitive?.content
+        var next = tracksElement["next"]?.jsonPrimitive?.content
 
-        val token = SpotifyResponse.getAccessToken()
+        val token = iSpotifyResponse.getAccessToken()
 
         do {
             val nextResponse = client.get(next!!) {
@@ -40,19 +32,18 @@ object RequestSpotifySongs {
                     append("Authorization", "Bearer $token")
                 }
             }
-            val responseBodyNext = nextResponse.body<String>()
-            val jsonNext = responseBodyNext.let { Json.parseToJsonElement(it).jsonObject }
+            responseBody = nextResponse.body<String>()
+            json = responseBody.let { Json.parseToJsonElement(it).jsonObject }
 
-            val itens = jsonNext["items"]?.jsonArray
+            itens = json["items"]?.jsonArray
 
             songNames += itens!!.mapNotNull { item ->
-                val track = item.jsonObject["track"]!!.jsonObject
-                val name = track["name"]!!.jsonPrimitive.content
-                println("Música spotify adicionada: $name")
-                name
+                item.jsonObject["track"]!!.jsonObject["name"]!!.jsonPrimitive.content.also {
+                    println("Música spotify adicionada: $it")
+                }
             }
-
-        } while (next != jsonNext["next"]?.jsonPrimitive?.content)
-        return songNames.map { it.trim() } // Evitar operações desnecessárias
+            next = json["next"]?.jsonPrimitive?.content
+        } while (next != "null")
+        return songNames
     }
 }
