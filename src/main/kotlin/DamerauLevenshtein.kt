@@ -16,7 +16,7 @@ object DamerauLevenshtein {
      * Compute the Damerau-Levenshtein distance between the specified source
      * string and the specified target string.
      */
-    fun compute(source: String, target: String): Int {
+    fun apply(source: String, target: String): Int {
         if (source.isEmpty()) {
             return target.length * INSERT_COST
         }
