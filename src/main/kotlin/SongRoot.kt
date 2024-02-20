@@ -5,15 +5,16 @@ import javax.swing.JFileChooser
 
 object SongRoot {
 
-    fun fileTitles(): List<String> {
-        val fileChooser = JFileChooser().apply {
-            fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-            showOpenDialog(null)
+    fun fileTitles(directoryPath: String? = null): List<String> {
+        val root = if (directoryPath != null) {
+            File(directoryPath)
+        } else {
+            val fileChooser = JFileChooser().apply {
+                fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+                showOpenDialog(null)
+            }
+            File(fileChooser.selectedFile.absolutePath).also { println(it) }
         }
-
-        //diretório de músicas.
-        val directoryPath = fileChooser.selectedFile.absolutePath
-        val root = File(directoryPath)
 
         val files = root.walk().filter { file ->
             file.isFile && file.extension == "flac" || file.extension == "mp3"
@@ -22,7 +23,7 @@ object SongRoot {
         return files.associateWith { file ->
             val audioFile = AudioFileIO.read(file)
             val tag = audioFile.tag
-            tag.getFirst(FieldKey.TITLE).trim() // Usar a tag TITLE do arquivo de áudio
+            tag.getFirst(FieldKey.TITLE).trim()
         }.values.toList()
     }
 }
