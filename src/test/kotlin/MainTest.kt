@@ -13,7 +13,7 @@ class MainTest {
             runBlocking {
                 val trimmedSongNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse, spotifyPlaylistLink)
 
-                val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine", "All Mixed")
+                val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine")
                 val choice = JOptionPane.showOptionDialog(
                     null,
                     "Escolha um método de similaridade.",
@@ -25,13 +25,8 @@ class MainTest {
                     options[0]
                 )
 
-                val matchedSongs = if (choice == 4) {
-                    SongMatcher.processSongs(
-                        trimmedSongNamesFromSpotify, directoryPath
-                    ).toSet()
-                } else {
+                val matchedSongs =
                     SongMatcher.choiceComparatorMethod(choice, trimmedSongNamesFromSpotify, directoryPath)
-                }
                 File("unfoundedSongs").writeText(matchedSongs.joinToString("\n"))
             }
         } catch (e: Exception) {
