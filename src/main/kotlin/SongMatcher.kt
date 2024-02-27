@@ -7,7 +7,7 @@ import kotlin.system.exitProcess
 object SongMatcher {
 
     suspend fun choiceComparatorMethod(
-        choice: Int, trimmedSongNamesFromSpotify: List<String>, directoryPath: String? = null
+        choice: Int, songNamesFromSpotify: List<String>, directoryPath: String? = null
     ): List<String> {
         val distanceMethod = when (choice) {
             0 -> Pair({ song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }, 5.0)
@@ -21,7 +21,7 @@ object SongMatcher {
 
         return confirmMatchesWithMethod(
             SongProcessor.processSongs(
-                trimmedSongNamesFromSpotify, fileTitles, distanceMethod.first
+                songNamesFromSpotify, fileTitles, distanceMethod.first
             ), distanceMethod.second
         )
     }
