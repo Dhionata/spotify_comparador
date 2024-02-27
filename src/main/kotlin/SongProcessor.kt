@@ -4,13 +4,16 @@ import kotlinx.coroutines.coroutineScope
 
 object SongProcessor {
     suspend fun processSongs(
-        trimmedSongNamesFromSpotify: List<String>,
+        songNamesFromSpotify: List<String>,
         fileTitlesFromRoot: List<String>,
-        distanceCalculator: (String, String) -> Double
+        distanceCalculator: (String, String) -> Double,
     ) = coroutineScope {
-        val commonTitles = trimmedSongNamesFromSpotify.intersect(fileTitlesFromRoot.toSet())
+        val trimmedSongNamesFromSpotify = songNamesFromSpotify.map { it.trim().lowercase() }
+        val trimmedFileTitlesFromRoot = fileTitlesFromRoot.map { it.trim().lowercase() }
+
+        val commonTitles = trimmedSongNamesFromSpotify.intersect(trimmedFileTitlesFromRoot.toSet())
         val filteredSongNamesFromSpotify = trimmedSongNamesFromSpotify - commonTitles
-        val filteredFileTitlesFromRoot = fileTitlesFromRoot - commonTitles
+        val filteredFileTitlesFromRoot = trimmedFileTitlesFromRoot - commonTitles
 
         filteredSongNamesFromSpotify.map { songNameFromSpotify ->
             async {
@@ -22,7 +25,7 @@ object SongProcessor {
                 }
                 val distanceIndex = distances.indices.minByOrNull { distances[it] }
                 Triple(
-                    songNameFromSpotify, filteredFileTitlesFromRoot[distanceIndex ?: 0], distances[distanceIndex ?: 0]
+                    songNameFromSpotify, filteredFileTitlesFromRoot[distanceIndex!!], distances[distanceIndex]
                 ).also { println(it) }
             }
         }.awaitAll()
