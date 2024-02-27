@@ -6,85 +6,40 @@ import kotlin.system.exitProcess
 
 object SongMatcher {
 
-    private fun confirmMatches(
-        matches: List<Pair<String, String>>
-    ): List<String> {
-        val confirmedSongs = mutableListOf<String>()
-        val totalSongs = matches.size
-        matches.forEachIndexed { index, (songFromSpotify, titleFromRoot) ->
-            if (songFromSpotify !in confirmedSongs) {
-                val currentSongNumber = index + 1
-                val dialogResult = if (songFromSpotify.equals(titleFromRoot, true)) {
-                    JOptionPane.YES_OPTION
-                } else {
-                    confirmDialog(songFromSpotify, titleFromRoot, currentSongNumber, totalSongs)
-                }
-
-                if (dialogResult == JOptionPane.NO_OPTION) {
-                    confirmedSongs.add(songFromSpotify)
-                } else if (dialogResult != JOptionPane.YES_OPTION) {
-                    exitProcess(0)
-                }
-            }
-        }
-        return confirmedSongs
-    }
-
-    suspend fun processSongs(
-        trimmedSongNamesFromSpotify: List<String>, directoryPath: String? = null
-    ): List<String> {
-        val algorithms = listOf(
-            Pair({ song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }, 5.0),
-            Pair({ song1: String, song2: String -> DamerauLevenshtein.apply(song1, song2).toDouble() }, 5.0),
-            Pair({ song1: String, song2: String -> JaccardDistance().apply(song1, song2) }, 0.5),
-            Pair({ song1: String, song2: String -> CosineDistance().apply(song1, song2).toDouble() }, 2.0)
-        )
-        val rootTitles = SongRoot.fileTitles(directoryPath)
-        val ranks = algorithms.mapIndexed { index, (algorithm, _) ->
-            SongProcessor.processSongs(trimmedSongNamesFromSpotify, rootTitles, algorithm).sortedBy { it.third }
-                .mapIndexed { rank, triple -> triple.copy(third = rank.toDouble()) to index }
-        }
-
-        val superRank = ranks.flatten().groupBy { it.first.first to it.first.second }.mapValues { (_, pairs) ->
-            pairs.sumOf { (first, _) -> first.third.toInt() }
-        }.toList().sortedBy { (_, value) -> value }.map { it.first }
-
-        return confirmMatches(superRank)
-    }
-
     suspend fun choiceComparatorMethod(
         choice: Int, trimmedSongNamesFromSpotify: List<String>, directoryPath: String? = null
     ): List<String> {
-        val distanceCalculator = when (choice) {
-            0 -> { song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }
-            1 -> { song1: String, song2: String -> DamerauLevenshtein.apply(song1, song2).toDouble() }
-            2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
-            3 -> { song1: String, song2: String -> CosineDistance().apply(song1, song2).toDouble() }
+        val distanceMethod = when (choice) {
+            0 -> Pair({ song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }, 5.0)
+            1 -> Pair({ song1: String, song2: String -> DamerauLevenshtein.apply(song1, song2).toDouble() }, 5.0)
+            2 -> Pair({ song1: String, song2: String -> JaccardDistance().apply(song1, song2) }, 0.5)
+            3 -> Pair({ song1: String, song2: String -> CosineDistance().apply(song1, song2).toDouble() }, 2.0)
+
             else -> return listOf()
         }
+        val fileTitles = SongRoot.fileTitles(directoryPath)
 
-        val threshold = if (choice in listOf(0, 1)) 5.0 else if (choice in listOf(2)) 0.5 else 2.0
         return confirmMatchesWithMethod(
             SongProcessor.processSongs(
-                trimmedSongNamesFromSpotify, SongRoot.fileTitles(directoryPath), distanceCalculator
-            ), threshold
+                trimmedSongNamesFromSpotify, fileTitles, distanceMethod.first
+            ), distanceMethod.second
         )
     }
 
     private fun confirmMatchesWithMethod(
-        matches: List<Triple<String, String, Double>>, thresholdDistance: Double
+        matches: List<Triple<String, String, Double?>>, thresholdDistance: Double
     ): List<String> {
         val confirmedSongs = mutableListOf<String>()
         val totalSongs = matches.size
         matches.forEachIndexed { index, (songFromSpotify, titleFromRoot, distance) ->
             val isPerfectMatch = distance == 0.0
-            val isMatch = distance <= thresholdDistance
+            val isMatch = (distance ?: return@forEachIndexed) <= thresholdDistance
             if ((isPerfectMatch || isMatch) && songFromSpotify !in confirmedSongs) {
                 val currentSongNumber = index + 1
                 val dialogResult = if (songFromSpotify.equals(titleFromRoot, true)) {
                     JOptionPane.YES_OPTION
                 } else {
-                    confirmDialog(songFromSpotify, titleFromRoot, currentSongNumber, totalSongs)
+                    confirmDialog(songFromSpotify, titleFromRoot, currentSongNumber, totalSongs, distance)
                 }
 
                 if (dialogResult == JOptionPane.NO_OPTION) {
@@ -98,7 +53,7 @@ object SongMatcher {
     }
 
     private fun confirmDialog(
-        songFromSpotify: String, titleFromRoot: String, currentSongNumber: Int, totalSongs: Int
+        songFromSpotify: String, titleFromRoot: String, currentSongNumber: Int, totalSongs: Int, distance: Double
     ): Int {
         val remainingSongs = totalSongs - currentSongNumber
         return if (songFromSpotify.equals(titleFromRoot, true)) {
@@ -106,7 +61,7 @@ object SongMatcher {
         } else {
             JOptionPane.showConfirmDialog(
                 null,
-                "Possible match for\n{Spotify}\n$songFromSpotify\nisfile\n{Root}\n${titleFromRoot}\nDo you agree?",
+                "Possible match for\n{Spotify}\n$songFromSpotify\n{Root}\n${titleFromRoot}\nDistance $distance\nDo you agree ?",
                 "Song $currentSongNumber/$totalSongs/$remainingSongs",
                 JOptionPane.YES_NO_OPTION
             )
