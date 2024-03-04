@@ -17,7 +17,7 @@ object SongRoot {
                 fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
                 showOpenDialog(null)
             }
-            File(fileChooser.selectedFile.absolutePath).also { println(it) }
+            File(fileChooser.selectedFile.absolutePath)
         }
 
         val files = root.walk().filter { file ->
@@ -28,7 +28,7 @@ object SongRoot {
             async(Dispatchers.IO) {
                 val audioFile = AudioFileIO.read(file)
                 val tag = audioFile.tag
-                tag.getFirst(FieldKey.TITLE).trim()
+                tag.getFirst(FieldKey.TITLE)
             }
         }.awaitAll().filter { it.isNotBlank() }
     }
