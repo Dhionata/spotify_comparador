@@ -5,25 +5,26 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
 import javax.swing.JOptionPane
+import kotlin.system.exitProcess
 
 object SpotifyResponse : ISpotifyResponse {
 
     override suspend fun httpResponse(urlParameter: String): HttpResponse {
-        var url: String = urlParameter
-        lateinit var playlistId: String
-        lateinit var response: HttpResponse
+        var response: HttpResponse
 
         do {
-            if (url == "") {
-                url = JOptionPane.showInputDialog("Insira a URL da playlist")
-            }
-
+            var url = urlParameter
             if (url.isBlank()) {
-                throw Exception("URL/link não pode ser vazio.")
+                do {
+                    url = JOptionPane.showInputDialog(null, "Insira a URL da playlist")
+                    if (url == null) {
+                        exitProcess(0)
+                    }
+                    if (url.isBlank()) System.err.println("URL/link não pode ser vazio.")
+                } while (url.isBlank())
             }
-
             val token = getAccessToken()
-            playlistId = url.split("/").last() // Extrai a ID da playlist da URL
+            val playlistId = url.split("/").last() // Extrai a ID da playlist da URL
 
             response = client.get("https://api.spotify.com/v1/playlists/$playlistId/tracks") {
                 headers {
