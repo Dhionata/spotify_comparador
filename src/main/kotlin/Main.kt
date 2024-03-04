@@ -17,8 +17,8 @@ suspend fun main() {
             options[0]
         )
 
-        val matchedSongs = SongMatcher.choiceComparatorMethod(choice, songNamesFromSpotify)
-        File("unfoundedSongs").writeText(matchedSongs.joinToString("\n"))
+        val songsWithoutMatch = SongMatcher.choiceComparatorMethod(choice, songNamesFromSpotify)
+        File("songsWithoutMatch").writeText(songsWithoutMatch.joinToString("\n"))
     } catch (e: Exception) {
         JOptionPane.showMessageDialog(null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE)
     }
