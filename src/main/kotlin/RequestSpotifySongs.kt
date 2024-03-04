@@ -21,7 +21,7 @@ object RequestSpotifySongs {
             name
         }
 
-        //o segundo next vem com "items" e cada item tem "track"  que tem "name"
+        //o segundo next vem com "items" e cada "item" tem "track" que tem "name"
         var next = tracksElement["next"]?.jsonPrimitive?.content
 
         val token = iSpotifyResponse.getAccessToken()
@@ -38,9 +38,7 @@ object RequestSpotifySongs {
             itens = json["items"]?.jsonArray
 
             songNames += itens!!.mapNotNull { item ->
-                item.jsonObject["track"]!!.jsonObject["name"]!!.jsonPrimitive.content.also {
-                    println("Música spotify adicionada: $it")
-                }
+                item.jsonObject["track"]!!.jsonObject["name"]!!.jsonPrimitive.content
             }
             next = json["next"]?.jsonPrimitive?.content
         } while (next != "null")
