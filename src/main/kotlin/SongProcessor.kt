@@ -1,33 +1,50 @@
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import org.apache.commons.text.similarity.CosineDistance
 
 object SongProcessor {
+    /**
+     * Runs the song processing algorithm.
+     *
+     * @param songNamesFromSpotify the list of song names from Spotify
+     * @param fileTitlesFromRoot the list of file titles from the root directory
+     * @param distanceCalculator the distance calculator function
+     */
     suspend fun processSongs(
         songNamesFromSpotify: List<String>,
         fileTitlesFromRoot: List<String>,
         distanceCalculator: (String, String) -> Double,
-    ) = coroutineScope {
-        val trimmedSongNamesFromSpotify = songNamesFromSpotify.map { it.trim().lowercase() }
-        val trimmedFileTitlesFromRoot = fileTitlesFromRoot.map { it.trim().lowercase() }
+    ): List<Triple<String, String, Double>> = coroutineScope {
+        val mapSongNamesFromSpotify = songNamesFromSpotify.map {
+            it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
+        }
+        val mapFileTitlesFromRoot = fileTitlesFromRoot.map {
+            it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
+        }
 
-        val commonTitles = trimmedSongNamesFromSpotify.intersect(trimmedFileTitlesFromRoot.toSet())
-        val filteredSongNamesFromSpotify = trimmedSongNamesFromSpotify - commonTitles
-        val filteredFileTitlesFromRoot = trimmedFileTitlesFromRoot - commonTitles
-
-        filteredSongNamesFromSpotify.map { songNameFromSpotify ->
+        mapSongNamesFromSpotify.map { songNameFromSpotify ->
             async {
-                val distances = DoubleArray(filteredFileTitlesFromRoot.size)
+                val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
-                filteredFileTitlesFromRoot.mapIndexed { titlesIndex, title ->
+                mapFileTitlesFromRoot.map { title ->
                     val distance = distanceCalculator(songNameFromSpotify, title)
-                    distances[titlesIndex] = distance
+                    pairWithDistances.add(Triple(songNameFromSpotify, title, distance))
                 }
-                val distanceIndex = distances.indices.minByOrNull { distances[it] }
-                Triple(
-                    songNameFromSpotify, filteredFileTitlesFromRoot[distanceIndex!!], distances[distanceIndex]
-                ).also { println(it) }
+                val minDistance = pairWithDistances.minByOrNull { it.third }!!.third
+
+                val minDistances = pairWithDistances.filter { it.third == minDistance }
+
+                val betterDistance = if (minDistances.size == 1) {
+                    minDistances.first()
+                } else {
+                    minDistances.minByOrNull {
+                        CosineDistance().apply(it.first, it.second)
+                    }!!
+                }
+
+                betterDistance
             }
-        }.awaitAll()
+        }.awaitAll().filter { it.third != 0.0 }
     }
 }
