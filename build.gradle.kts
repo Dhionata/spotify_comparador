@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.0.0-Beta3"
-    kotlin("plugin.serialization") version "2.0.0-Beta3"
+    kotlin("jvm") version "2.0.0-Beta4"
+    kotlin("plugin.serialization") version "2.0.0-Beta4"
     application
 }
 
@@ -15,9 +15,7 @@ dependencies {
     implementation("io.ktor:ktor-client-core:2.3.8")
     implementation("io.ktor:ktor-client-json:2.3.7")
     implementation("io.ktor:ktor-client-serialization:2.3.8")
-    implementation("io.ktor:ktor-client-apache:2.3.8") {
-        exclude("commons-codec", "commons-codec")
-    }
+    implementation("io.ktor:ktor-client-apache:2.3.8")
     implementation("org.slf4j:slf4j-simple:2.0.12")
     implementation("commons-codec:commons-codec:1.16.1")
     implementation("io.ktor:ktor-client-cio:2.3.6")
