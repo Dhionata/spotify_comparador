@@ -38,7 +38,8 @@ tasks.jar {
     manifest {
         attributes["Main-Class"] = "MainKt"
     }
-    configurations["compileClasspath"].forEach { file: File ->
+
+    configurations["runtimeClasspath"].forEach { file: File ->
         from(zipTree(file.absoluteFile))
     }
 }
