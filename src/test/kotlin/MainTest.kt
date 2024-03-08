@@ -11,7 +11,8 @@ class MainTest {
     fun main() {
         try {
             runBlocking {
-                val trimmedSongNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse, spotifyPlaylistLink)
+                val songNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse, spotifyPlaylistLink)
+                val fileTitles = SongRoot.fileTitles(directoryPath)
 
                 val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine")
                 val choice = JOptionPane.showOptionDialog(
@@ -25,9 +26,10 @@ class MainTest {
                     options[0]
                 )
 
-                val matchedSongs =
-                    SongMatcher.choiceComparatorMethod(choice, trimmedSongNamesFromSpotify, directoryPath)
-                File("unfoundedSongs").writeText(matchedSongs.joinToString("\n"))
+                val function = SongMatcher.choiceComparatorMethod(choice)
+                val songWithoutMatch =
+                    SongMatcher.confirmMatches(SongProcessor.processSongs(songNamesFromSpotify, fileTitles, function))
+                File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
             }
         } catch (e: Exception) {
             JOptionPane.showMessageDialog(null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE)
