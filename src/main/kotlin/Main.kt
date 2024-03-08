@@ -4,6 +4,7 @@ import javax.swing.JOptionPane
 suspend fun main() {
     try {
         val songNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse)
+        val fileTitles = SongRoot.fileTitles()
 
         val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine")
         val choice = JOptionPane.showOptionDialog(
@@ -16,9 +17,10 @@ suspend fun main() {
             options,
             options[0]
         )
-
-        val songsWithoutMatch = SongMatcher.choiceComparatorMethod(choice, songNamesFromSpotify)
-        File("songsWithoutMatch").writeText(songsWithoutMatch.joinToString("\n"))
+        val function = SongMatcher.choiceComparatorMethod(choice)
+        val songWithoutMatch =
+            SongMatcher.confirmMatches(SongProcessor.processSongs(songNamesFromSpotify, fileTitles, function))
+        File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
     } catch (e: Exception) {
         JOptionPane.showMessageDialog(null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE)
     }
