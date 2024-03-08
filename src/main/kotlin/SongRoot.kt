@@ -8,7 +8,14 @@ import java.io.File
 import javax.swing.JFileChooser
 
 object SongRoot {
-
+    /**
+     * Returns a list of file titles in the given directory, or the user's directory if no directory is given.
+     *
+     * The supported file formats are FLAC and MP3.
+     *
+     * @param directoryPath the path of the directory to search for files (optional)
+     * @return a list of file titles
+     */
     fun fileTitles(directoryPath: String? = null): List<String> = runBlocking {
         val root = if (directoryPath != null) {
             File(directoryPath)
