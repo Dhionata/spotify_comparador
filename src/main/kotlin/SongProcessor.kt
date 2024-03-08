@@ -9,12 +9,12 @@ object SongProcessor {
      *
      * @param songNamesFromSpotify the list of song names from Spotify
      * @param fileTitlesFromRoot the list of file titles from the root directory
-     * @param distanceCalculator the distance calculator function
+     * @param distanceFunction the distance calculator function
      */
     suspend fun processSongs(
         songNamesFromSpotify: List<String>,
         fileTitlesFromRoot: List<String>,
-        distanceCalculator: (String, String) -> Double,
+        distanceFunction: (String, String) -> Double,
     ): List<Triple<String, String, Double>> = coroutineScope {
         val mapSongNamesFromSpotify = songNamesFromSpotify.map {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
@@ -23,19 +23,22 @@ object SongProcessor {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
 
+        println(distanceFunction.toString())
+
         mapSongNamesFromSpotify.map { songNameFromSpotify ->
             async {
                 val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
                 mapFileTitlesFromRoot.map { title ->
-                    val distance = distanceCalculator(songNameFromSpotify, title)
+                    val distance = distanceFunction(songNameFromSpotify, title)
                     pairWithDistances.add(Triple(songNameFromSpotify, title, distance))
                 }
+
                 val minDistance = pairWithDistances.minByOrNull { it.third }!!.third
 
                 val minDistances = pairWithDistances.filter { it.third == minDistance }
 
-                val betterDistance = if (minDistances.size == 1) {
+                val betterMatch = if (minDistances.size == 1) {
                     minDistances.first()
                 } else {
                     minDistances.minByOrNull {
@@ -43,7 +46,7 @@ object SongProcessor {
                     }!!
                 }
 
-                betterDistance
+                betterMatch
             }
         }.awaitAll().filter { it.third != 0.0 }
     }
