@@ -5,6 +5,14 @@ import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 object SongMatcher {
+    /**
+     * Compares two songs based on the distance metric chosen by the user.
+     *
+     * @param choice the index of the distance metric chosen by the user
+     * @param songNamesFromSpotify the list of song names retrieved from Spotify
+     * @param directoryPath the path to the directory containing the songs
+     * @return a list of songs that do not have a match in the directory
+     */
     suspend fun choiceComparatorMethod(
         choice: Int, songNamesFromSpotify: List<String>, directoryPath: String? = null
     ): List<String> {
@@ -14,15 +22,11 @@ object SongMatcher {
             2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
             3 -> { song1: String, song2: String -> CosineDistance().apply(song1, song2) }
 
-            else -> return listOf()
+            else -> throw IllegalArgumentException("Invalid choice")
         }
         val fileTitles = SongRoot.fileTitles(directoryPath)
 
-        return confirmMatches(
-            SongProcessor.processSongs(
-                songNamesFromSpotify, fileTitles, distanceMethod
-            )
-        )
+        return confirmMatches(SongProcessor.processSongs(songNamesFromSpotify, fileTitles, distanceMethod))
     }
 
     private fun confirmMatches(
