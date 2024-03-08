@@ -6,17 +6,23 @@ import kotlin.system.exitProcess
 
 object SongMatcher {
     /**
-     * Compares two songs based on the distance metric chosen by the user.
+     * This function `choiceComparatorMethod` is used to select a specific method for comparing two songs based on the input choice.
      *
-     * @param choice the index of the distance metric chosen by the user
-     * @param songNamesFromSpotify the list of song names retrieved from Spotify
-     * @param directoryPath the path to the directory containing the songs
-     * @return a list of songs that do not have a match in the directory
+     * @param choice An integer representing the user's choice of comparison method.
+     * @return A lambda function that takes two strings (representing songs) and returns a Double representing the comparison result.
+     *
+     * The choice parameter determines the comparison method as follows:
+     * - 0: Levenshtein Distance - Measures the minimum number of single-character edits (insertions, deletions or substitutions) required to change one word into the other.
+     * - 1: Damerau-Levenshtein Distance - Similar to Levenshtein but allows transposition of two adjacent characters.
+     * - 2: Jaccard Distance - Measures dissimilarity between sample sets, defined as the size of the intersection divided by the size of the union of the sample sets.
+     * - 3: Cosine Distance - Measures the cosine of the angle between two vectors, providing a measure of how similar they are.
+     *
+     * @throws IllegalArgumentException If an invalid choice is provided.
      */
-    suspend fun choiceComparatorMethod(
-        choice: Int, songNamesFromSpotify: List<String>, directoryPath: String? = null
-    ): List<String> {
-        val distanceMethod = when (choice) {
+    fun choiceComparatorMethod(
+        choice: Int
+    ): (String, String) -> Double {
+        return when (choice) {
             0 -> { song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }
             1 -> { song1: String, song2: String -> DamerauLevenshtein.apply(song1, song2).toDouble() }
             2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
@@ -24,21 +30,18 @@ object SongMatcher {
 
             else -> throw IllegalArgumentException("Invalid choice")
         }
-        val fileTitles = SongRoot.fileTitles(directoryPath)
-
-        return confirmMatches(SongProcessor.processSongs(songNamesFromSpotify, fileTitles, distanceMethod))
     }
 
-    private fun confirmMatches(
+    fun confirmMatches(
         matches: List<Triple<String, String, Double>>
     ): List<String> {
         val songsWithoutMatch = mutableListOf<String>()
-        val totalSongs = matches.size
+
         matches.forEachIndexed { index, (songFromSpotify, titleFromRoot, distance) ->
             if (songFromSpotify !in songsWithoutMatch) {
                 val currentSongNumber = index + 1
                 val dialogResult =
-                    confirmDialog(songFromSpotify, titleFromRoot, currentSongNumber, totalSongs, distance)
+                    confirmDialog(songFromSpotify, titleFromRoot, currentSongNumber, matches.size, distance)
                 if (dialogResult == JOptionPane.NO_OPTION) {
                     songsWithoutMatch.add(songFromSpotify)
                 } else if (dialogResult != JOptionPane.YES_OPTION) {
@@ -59,7 +62,7 @@ object SongMatcher {
             JOptionPane.showConfirmDialog(
                 null,
                 "Possible match for\n{Spotify}\n$songFromSpotify\n{Root}\n${titleFromRoot}\nDistance $distance\nDo you agree ?",
-                "Song $currentSongNumber/$totalSongs/$remainingSongs",
+                "Song $currentSongNumber/$remainingSongs/$totalSongs",
                 JOptionPane.YES_NO_OPTION
             )
         }
