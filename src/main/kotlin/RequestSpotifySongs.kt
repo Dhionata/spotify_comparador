@@ -7,6 +7,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 object RequestSpotifySongs {
+    /**
+     * Makes a request to the Spotify API to get the songs from a playlist.
+     *
+     * @param iSpotifyResponse the interface to get the access token from
+     * @param url the next url to request from
+     * @return the list of songs from the playlist
+     */
     suspend fun makeRequest(iSpotifyResponse: ISpotifyResponse, url: String = ""): List<String> {
         var responseBody = iSpotifyResponse.httpResponse(url).body<String>()
         var json = responseBody.let { Json.parseToJsonElement(it).jsonObject }
