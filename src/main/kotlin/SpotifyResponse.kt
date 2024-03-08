@@ -8,7 +8,12 @@ import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 object SpotifyResponse : ISpotifyResponse {
-
+    /**
+     * Performs an HTTP request to the Spotify API using the Ktor client.
+     *
+     * @param urlParameter the URL parameter to be appended to the base URL
+     * @return the HTTP response from the API
+     */
     override suspend fun httpResponse(urlParameter: String): HttpResponse {
         var response: HttpResponse
 
@@ -56,9 +61,4 @@ object SpotifyResponse : ISpotifyResponse {
 
         return tokenResponse.body<SpotifyTokenResponse>().access_token
     }
-}
-
-interface ISpotifyResponse {
-    suspend fun getAccessToken(): String
-    suspend fun httpResponse(urlParameter: String = ""): HttpResponse
 }
