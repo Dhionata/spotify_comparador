@@ -54,9 +54,7 @@ object SpotifyResponse : ISpotifyResponse {
         val tokenResponse: HttpResponse = client.post("https://accounts.spotify.com/api/token") {
             header(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded)
             header(HttpHeaders.Authorization, "Basic ${"$clientId:$clientSecret".encodeBase64()}")
-            body = listOf(
-                "grant_type" to "client_credentials"
-            ).formUrlEncode()
+            parameter("grant_type", "client_credentials")
         }
 
         return tokenResponse.body<SpotifyTokenResponse>().access_token
