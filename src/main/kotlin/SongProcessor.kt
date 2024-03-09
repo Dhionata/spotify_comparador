@@ -1,9 +1,11 @@
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import org.apache.commons.text.similarity.CosineDistance
 
 object SongProcessor {
+    /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
+    private const val ALMOST_ZERO: Double = 2.220446049250313E-16
+
     /**
      * Runs the song processing algorithm.
      *
@@ -27,25 +29,16 @@ object SongProcessor {
             async {
                 val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
-                mapFileTitlesFromRoot.map { title ->
+                for (title in mapFileTitlesFromRoot) {
                     val distance = distanceFunction(songNameFromSpotify, title)
                     pairWithDistances.add(Triple(songNameFromSpotify, title, distance))
+                    if (distance <= ALMOST_ZERO) {
+                        break
+                    }
                 }
 
-                val minDistance = pairWithDistances.minByOrNull { it.third }!!.third
-
-                val minDistances = pairWithDistances.filter { it.third == minDistance }
-
-                val betterMatch = if (minDistances.size == 1) {
-                    minDistances.first()
-                } else {
-                    minDistances.minByOrNull {
-                        CosineDistance().apply(it.first, it.second)
-                    }!!
-                }
-
-                betterMatch
+                pairWithDistances.minByOrNull { it.third }!!
             }
-        }.awaitAll().filter { it.third != 0.0 }
+        }.awaitAll().filter { it.third > ALMOST_ZERO }
     }
 }
