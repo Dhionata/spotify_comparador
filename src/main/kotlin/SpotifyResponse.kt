@@ -46,7 +46,13 @@ object SpotifyResponse : ISpotifyResponse {
         return response
     }
 
-    @OptIn(InternalAPI::class)
+    /**
+     * The `getAccessToken` function is a suspend function that retrieves an access token from Spotify's API.
+     *
+     * @return A string representing the access token.
+     *
+     * This function sends a POST request to Spotify's token endpoint with the client ID and client secret. The client ID and client secret are base64 encoded and included in the Authorization header of the request. The grant type for the request is set to "client_credentials". The function then retrieves the access token from the response body and returns it.
+     */
     override suspend fun getAccessToken(): String {
         val clientId = "5cfcd66819094d43b95101fa3e530781" // Substitua pelo seu Client ID
         val clientSecret = "b280e3de2c7a49b581ffd43e949b474b" // Substitua pelo seu Client Secret
