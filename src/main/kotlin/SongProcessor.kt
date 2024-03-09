@@ -23,8 +23,6 @@ object SongProcessor {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
 
-        println(distanceFunction.toString())
-
         mapSongNamesFromSpotify.map { songNameFromSpotify ->
             async {
                 val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
