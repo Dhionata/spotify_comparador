@@ -9,8 +9,8 @@ suspend fun main() {
         val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine")
         val choice = JOptionPane.showOptionDialog(
             null,
-            "Escolha um método de similaridade.",
-            "Escolha de Similaridade",
+            "Escolha um método de distância.",
+            "Escolha de Distância",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
