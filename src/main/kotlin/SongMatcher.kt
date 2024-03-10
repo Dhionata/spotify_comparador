@@ -28,7 +28,7 @@ object SongMatcher {
             2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
             3 -> { song1: String, song2: String -> CosineDistance().apply(song1, song2) }
 
-            else -> throw IllegalArgumentException("Invalid choice")
+            else -> exitProcess(0)
         }
     }
 
