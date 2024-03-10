@@ -33,11 +33,11 @@ object SongProcessor {
                     val distance = distanceFunction(songNameFromSpotify, title)
                     pairWithDistances.add(Triple(songNameFromSpotify, title, distance))
                     if (distance <= ALMOST_ZERO) {
-                        break
+                        return@async pairWithDistances.last()
                     }
                 }
 
-                pairWithDistances.minByOrNull { it.third }!!
+                return@async pairWithDistances.minByOrNull { it.third }!!
             }
         }.awaitAll().filter { it.third > ALMOST_ZERO }
     }
