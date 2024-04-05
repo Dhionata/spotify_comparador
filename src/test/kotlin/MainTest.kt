@@ -1,5 +1,4 @@
 import kotlinx.coroutines.runBlocking
-import spotify.RequestSpotifySongs
 import spotify.SpotifyResponse
 import java.io.File
 import javax.swing.JOptionPane
@@ -48,10 +47,12 @@ class MainTest {
                 }
 
                 val songWithoutMatch = SongMatcher.confirmMatches(
-                    SongProcessor.processSongs(primaryList, secondaryList, function),
-                    choice2
+                    SongProcessor.processSongs(primaryList, secondaryList, function), choice2
                 )
-                File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
+
+                if (songWithoutMatch.isNotEmpty()) {
+                    File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
+                }
             }
         } catch (e: Exception) {
             JOptionPane.showMessageDialog(null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE)
