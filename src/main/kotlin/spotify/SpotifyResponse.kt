@@ -1,9 +1,11 @@
-import Client.client
+package spotify
+
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
+import spotify.Client.client
 import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
@@ -54,8 +56,8 @@ object SpotifyResponse : ISpotifyResponse {
      * This function sends a POST request to Spotify's token endpoint with the client ID and client secret. The client ID and client secret are base64 encoded and included in the Authorization header of the request. The grant type for the request is set to "client_credentials". The function then retrieves the access token from the response body and returns it.
      */
     override suspend fun getAccessToken(): String {
-        val clientId = "5cfcd66819094d43b95101fa3e530781" // Substitua pelo seu Client ID
-        val clientSecret = "b280e3de2c7a49b581ffd43e949b474b" // Substitua pelo seu Client Secret
+        val clientId = "5cfcd66819094d43b95101fa3e530781" // Substitua pelo seu spotify.Client ID
+        val clientSecret = "b280e3de2c7a49b581ffd43e949b474b" // Substitua pelo seu spotify.Client Secret
 
         val tokenResponse: HttpResponse = client.post("https://accounts.spotify.com/api/token") {
             header(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded)

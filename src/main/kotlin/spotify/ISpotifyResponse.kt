@@ -1,3 +1,5 @@
+package spotify
+
 import io.ktor.client.statement.*
 
 /**

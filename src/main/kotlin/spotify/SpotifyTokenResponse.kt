@@ -1,3 +1,5 @@
+package spotify
+
 import kotlinx.serialization.Serializable
 
 /**
