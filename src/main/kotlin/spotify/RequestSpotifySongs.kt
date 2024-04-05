@@ -1,10 +1,12 @@
-import Client.client
+package spotify
+
 import io.ktor.client.call.*
 import io.ktor.client.request.*
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import spotify.Client.client
 
 object RequestSpotifySongs {
     /**
