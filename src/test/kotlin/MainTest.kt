@@ -1,4 +1,6 @@
 import kotlinx.coroutines.runBlocking
+import spotify.RequestSpotifySongs
+import spotify.SpotifyResponse
 import java.io.File
 import javax.swing.JOptionPane
 import kotlin.test.Test
@@ -27,8 +29,28 @@ class MainTest {
                 )
 
                 val function = SongMatcher.choiceComparatorMethod(choice)
-                val songWithoutMatch =
-                    SongMatcher.confirmMatches(SongProcessor.processSongs(songNamesFromSpotify, fileTitles, function))
+                val options2 = arrayOf("Spotify", "Root")
+                val choice2 = JOptionPane.showOptionDialog(
+                    null,
+                    "Escolha qual deve ser a lista base de comparação",
+                    "Escolha de lista",
+                    JOptionPane.DEFAULT_OPTION,
+                    JOptionPane.QUESTION_MESSAGE,
+                    null,
+                    options2,
+                    options2[0]
+                )
+
+                val (primaryList, secondaryList) = when (choice2) {
+                    0 -> songNamesFromSpotify to fileTitles
+                    1 -> fileTitles to songNamesFromSpotify
+                    else -> throw IllegalArgumentException("Opção inválida!")
+                }
+
+                val songWithoutMatch = SongMatcher.confirmMatches(
+                    SongProcessor.processSongs(primaryList, secondaryList, function),
+                    choice2
+                )
                 File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
             }
         } catch (e: Exception) {
