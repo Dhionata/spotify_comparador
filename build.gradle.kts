@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.ktor:ktor-client-core:2.3.9")
+    implementation("io.ktor:ktor-client-core:2.3.10")
     implementation("io.ktor:ktor-client-json:2.3.9")
     implementation("io.ktor:ktor-client-serialization:2.3.9")
     implementation("io.ktor:ktor-client-apache:2.3.9")
