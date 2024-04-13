@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.0.0-Beta5"
-    kotlin("plugin.serialization") version "2.0.0-Beta5"
+    kotlin("jvm") version "2.0.0-RC1"
+    kotlin("plugin.serialization") version "2.0.0-RC1"
     application
 }
 
