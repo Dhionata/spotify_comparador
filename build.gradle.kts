@@ -26,7 +26,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
     implementation("net.jthink:jaudiotagger:3.0.1")
     implementation("org.apache.commons:commons-math3:3.6.1")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.0.0-Beta5")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.0.0-RC1")
 }
 
 tasks.test {
