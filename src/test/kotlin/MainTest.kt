@@ -1,12 +1,16 @@
 import kotlinx.coroutines.runBlocking
+import song.SongMatcher
+import song.SongProcessor
+import song.SongRoot
 import spotify.SpotifyResponse
 import java.io.File
+import java.nio.file.Paths
 import javax.swing.JOptionPane
 import kotlin.test.Test
 
 class MainTest {
     private val spotifyPlaylistLink = "https://open.spotify.com/playlist/02BUWqOkkAWvpq9PX80ipF?si=2813086dc6354ed3"
-    private val directoryPath = "C:\\Users\\xiyun\\Music"
+    private val directoryPath = Paths.get(System.getProperty("user.home") + "\\Music").toString()
 
     @Test
     fun main() {
