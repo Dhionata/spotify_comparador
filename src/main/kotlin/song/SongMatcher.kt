@@ -1,8 +1,12 @@
+package song
+
 import org.apache.commons.text.similarity.CosineDistance
 import org.apache.commons.text.similarity.JaccardDistance
 import org.apache.commons.text.similarity.LevenshteinDistance
 import javax.swing.JOptionPane
+import kotlin.collections.forEachIndexed
 import kotlin.system.exitProcess
+import kotlin.text.equals
 
 object SongMatcher {
     /**
@@ -35,10 +39,13 @@ object SongMatcher {
     /**
      * The `confirmMatches` function is used to confirm the matches between songs from Spotify and a root source.
      *
-     * @param matches A list of triples where each triple contains two song titles (one from Spotify and one from the root source, not necessarily in that order) and a distance metric.
+     * @param matches A list of triples where each triple contains two song titles (one from Spotify and one from the
+     * root source, not necessarily in that order) and a distance metric.
      * @return A list of song titles from Spotify that did not match with the root source.
      *
-     * This function iterates over the list of matches and for each match, it checks if the song from Spotify is already in the list of songs without a match. If it's not, it calls the `confirmDialog` function to confirm the match. If the user does not confirm the match, the song from Spotify is added to the list of songs without a match.
+     * This function iterates over the list of matches and for each match, it checks if the song from Spotify is already
+     * in the list of songs without a match. If it's not, it calls the `confirmDialog` function to confirm the match.
+     * If the user does not confirm the match, the song from Spotify is added to the list of songs without a match.
      */
     fun confirmMatches(
         matches: List<Triple<String, String, Double>>, choice: Int
@@ -60,7 +67,8 @@ object SongMatcher {
     }
 
     /**
-     * The `confirmDialog` function is used to display a dialog to the user to confirm a match between a song from Spotify and a song from the root source.
+     * The `confirmDialog` function is used to display a dialog to the user to confirm a match between a song from
+     * Spotify and a song from the root source.
      *
      * @param song1 The title of the song from Spotify.
      * @param song2 The title of the song from the root source.
@@ -70,7 +78,9 @@ object SongMatcher {
      * @param choice The choice between Spotify and Root as a basis for comparison
      * @return An integer representing the option chosen by the user in the dialog.
      *
-     * This function displays a dialog to the user with the titles of the songs and the distance metric. The user can confirm the match or reject it. If the titles of the songs are equal, the function automatically confirms the match.
+     * This function displays a dialog to the user with the titles of the songs and the distance metric. The user can
+     * confirm the match or reject it. If the titles of the songs are equal, the function automatically confirms the
+     * match.
      */
     private fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int

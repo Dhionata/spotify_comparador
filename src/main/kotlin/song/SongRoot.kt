@@ -1,3 +1,5 @@
+package song
+
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -6,6 +8,14 @@ import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import java.io.File
 import javax.swing.JFileChooser
+import kotlin.apply
+import kotlin.collections.filter
+import kotlin.collections.map
+import kotlin.io.extension
+import kotlin.io.walk
+import kotlin.sequences.filter
+import kotlin.sequences.toList
+import kotlin.text.isNotBlank
 
 object SongRoot {
     /**

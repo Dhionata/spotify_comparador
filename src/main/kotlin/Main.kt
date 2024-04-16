@@ -1,3 +1,6 @@
+import song.SongMatcher
+import song.SongProcessor
+import song.SongRoot
 import spotify.SpotifyResponse
 import java.io.File
 import javax.swing.JOptionPane
