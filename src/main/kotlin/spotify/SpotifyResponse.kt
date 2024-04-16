@@ -5,11 +5,14 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
+import saveEnvironmentVariables
 import spotify.Client.client
+import java.util.prefs.Preferences
 import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
 object SpotifyResponse : ISpotifyResponse {
+
     /**
      * Performs an HTTP request to the Spotify API using the Ktor client.
      *
@@ -43,6 +46,10 @@ object SpotifyResponse : ISpotifyResponse {
                 JOptionPane.showMessageDialog(
                     null, "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente."
                 )
+            } else if (response.status != HttpStatusCode.OK) {
+                JOptionPane.showMessageDialog(
+                    null, response.toString(), "Fluxo inesperado ao fazer a requisição", JOptionPane.WARNING_MESSAGE
+                )
             }
         } while (response.status == HttpStatusCode.NotFound)
         return response
@@ -56,8 +63,29 @@ object SpotifyResponse : ISpotifyResponse {
      * This function sends a POST request to Spotify's token endpoint with the client ID and client secret. The client ID and client secret are base64 encoded and included in the Authorization header of the request. The grant type for the request is set to "client_credentials". The function then retrieves the access token from the response body and returns it.
      */
     override suspend fun getAccessToken(): String {
-        val clientId = "5cfcd66819094d43b95101fa3e530781" // Substitua pelo seu spotify.Client ID
-        val clientSecret = "b280e3de2c7a49b581ffd43e949b474b" // Substitua pelo seu spotify.Client Secret
+        val preferences = Preferences.userRoot().node(this::class.java.name)
+
+        var clientId = preferences.get("SPOTIFY_CLIENT_ID", null) ?: JOptionPane.showInputDialog(
+            "Digite o Spotify Client ID\nSe necessário, crie uma conta em https://developer.spotify.com/"
+        )
+        while (clientId.isBlank()) {
+            clientId = JOptionPane.showInputDialog(
+                "Client ID inválido. Digite o Spotify Client ID novamente\n" + "Se necessário, crie uma conta em https://developer.spotify.com/"
+            )
+        }
+        if (clientId == null) exitProcess(0)
+
+        var clientSecret = preferences.get("SPOTIFY_CLIENT_SECRET", null) ?: JOptionPane.showInputDialog(
+            "Digite o Spotify Client Secret\nSe necessário, crie uma conta em https://developer.spotify.com/"
+        )
+        while (clientSecret.isBlank()) {
+            clientSecret = JOptionPane.showInputDialog(
+                "Client Secret inválido. Digite o Spotify Client Secret novamente\n" + "Se necessário, crie uma conta em https://developer.spotify.com/"
+            )
+        }
+        if (clientSecret == null) exitProcess(0)
+
+        saveEnvironmentVariables(preferences, clientId, clientSecret)
 
         val tokenResponse: HttpResponse = client.post("https://accounts.spotify.com/api/token") {
             header(HttpHeaders.ContentType, ContentType.Application.FormUrlEncoded)
