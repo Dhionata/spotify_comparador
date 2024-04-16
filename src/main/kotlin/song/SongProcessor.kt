@@ -1,6 +1,15 @@
+package song
+
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlin.collections.filter
+import kotlin.collections.last
+import kotlin.collections.map
+import kotlin.collections.minByOrNull
+import kotlin.text.lowercase
+import kotlin.text.replace
+import kotlin.text.trim
 
 object SongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
