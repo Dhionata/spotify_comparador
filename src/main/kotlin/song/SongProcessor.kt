@@ -3,7 +3,6 @@ package song
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlin.collections.filter
 import kotlin.collections.last
 import kotlin.collections.map
 import kotlin.collections.minByOrNull
@@ -38,14 +37,14 @@ object SongProcessor {
         secondaryList: List<String>,
         distanceFunction: (String, String) -> Double,
     ): List<Triple<String, String, Double>> = coroutineScope {
-        val mapPrimaryList = primaryList.map {
+        val primaryListMap = primaryList.map {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
         val mapSecondaryList = secondaryList.map {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
 
-        mapPrimaryList.map { primaryElement ->
+        primaryListMap.map { primaryElement ->
             async {
                 val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
@@ -56,9 +55,12 @@ object SongProcessor {
                         return@async pairWithDistances.last()
                     }
                 }
-                return@async pairWithDistances.minByOrNull { it.third }!!
+                if (pairWithDistances.distinctBy { it.third }.size > 1) {
+                    return@async pairWithDistances.minByOrNull { it.third }!!
+                } else {
+                    return@async Triple(primaryElement, "", Double.POSITIVE_INFINITY)
+                }
             }
         }.awaitAll().filter { it.third > ALMOST_ZERO }
     }
-
 }
