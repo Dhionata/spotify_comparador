@@ -13,7 +13,7 @@ import javax.swing.JOptionPane
 
 class SpotifyResponse(
     private val client: HttpClient = Spotify.client,
-    private val spotifyTokenProvider: ISpotifyTokenProvider = SpotifySpotifyTokenProvider(),
+    private val spotifyTokenProvider: ISpotifyTokenProvider = SpotifyTokenProvider(),
     private val userInput: UserInput = JOptionPaneUserInput
 ) : ISpotifyResponse {
     private var token: String? = null
