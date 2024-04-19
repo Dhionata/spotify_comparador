@@ -1,4 +1,4 @@
-package spotify
+package spotify.contract
 
 import io.ktor.client.statement.*
 
@@ -8,12 +8,6 @@ import io.ktor.client.statement.*
  * @see "https://developer.spotify.com/documentation/web-api/"
  */
 interface ISpotifyResponse {
-    /**
-     * Get an access token for the Spotify API.
-     *
-     * @return the access token
-     */
-    suspend fun getAccessToken(): String
 
     /**
      * Make an HTTP request to the Spotify API.
