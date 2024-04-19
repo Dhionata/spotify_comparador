@@ -29,6 +29,8 @@ object RequestSpotifySongs {
             }
 
             next = json["next"]?.jsonPrimitive?.content
+                ?: json["tracks"]?.jsonObject?.get("next")?.jsonPrimitive?.content
+
         }
 
         return songNames
