@@ -1,9 +1,11 @@
+package spotify
+
 import io.ktor.client.call.*
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import spotify.ISpotifyResponse
+import spotify.contract.ISpotifyResponse
 
 object RequestSpotifySongs {
     /**
@@ -28,8 +30,8 @@ object RequestSpotifySongs {
                 }
             }
 
-            next = json["next"]?.jsonPrimitive?.content
-                ?: json["tracks"]?.jsonObject?.get("next")?.jsonPrimitive?.content
+            next =
+                json["next"]?.jsonPrimitive?.content ?: json["tracks"]?.jsonObject?.get("next")?.jsonPrimitive?.content
 
         }
 
