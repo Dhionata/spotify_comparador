@@ -1,39 +1,21 @@
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
+import spotify.RequestSpotifySongs
 import spotify.SpotifyResponse
+import ui.JOptionPaneUserInput
 import java.io.File
 import javax.swing.JOptionPane
 
 suspend fun main() {
     try {
-        val songNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse)
+        val songNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse())
         val fileTitles = SongRoot.fileTitles()
 
-        val options = arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine")
-        val choice = JOptionPane.showOptionDialog(
-            null,
-            "Escolha um método de distância.",
-            "Escolha de Distância",
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options,
-            options[0]
-        )
+        val choice = JOptionPaneUserInput.choice(arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine"))
         val function = SongMatcher.choiceComparatorMethod(choice)
 
-        val options2 = arrayOf("Spotify", "Root")
-        val choice2 = JOptionPane.showOptionDialog(
-            null,
-            "Escolha qual deve ser a lista base de comparação",
-            "Escolha de lista",
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options2,
-            options2[0]
-        )
+        val choice2 = JOptionPaneUserInput.choice2(arrayOf("Spotify", "Root"))
 
         val (primaryList, secondaryList) = when (choice2) {
             0 -> songNamesFromSpotify to fileTitles
