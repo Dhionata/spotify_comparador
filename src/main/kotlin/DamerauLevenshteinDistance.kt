@@ -1,4 +1,4 @@
-object DamerauLevenshtein {
+object DamerauLevenshteinDistance {
     private const val DELETE_COST: Int = 1
     private const val INSERT_COST: Int = 1
     private const val REPLACE_COST: Int = 1
