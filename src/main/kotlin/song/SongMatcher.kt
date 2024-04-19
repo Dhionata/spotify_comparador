@@ -28,7 +28,7 @@ object SongMatcher {
     ): (String, String) -> Double {
         return when (choice) {
             0 -> { song1: String, song2: String -> LevenshteinDistance().apply(song1, song2).toDouble() }
-            1 -> { song1: String, song2: String -> DamerauLevenshtein.apply(song1, song2).toDouble() }
+            1 -> { song1: String, song2: String -> DamerauLevenshteinDistance.apply(song1, song2).toDouble() }
             2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
             3 -> { song1: String, song2: String -> CosineDistance().apply(song1, song2) }
 
@@ -55,11 +55,15 @@ object SongMatcher {
         matches.forEachIndexed { index, (song1, song2, distance) ->
             if (song1 !in songsWithoutMatch) {
                 val currentSongNumber = index + 1
-                val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
-                if (dialogResult == JOptionPane.NO_OPTION) {
+                if (song2 == "") {
                     songsWithoutMatch.add(song1)
-                } else if (dialogResult != JOptionPane.YES_OPTION) {
-                    exitProcess(0)
+                } else {
+                    val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
+                    if (dialogResult == JOptionPane.NO_OPTION) {
+                        songsWithoutMatch.add(song1)
+                    } else if (dialogResult != JOptionPane.YES_OPTION) {
+                        exitProcess(0)
+                    }
                 }
             }
         }
