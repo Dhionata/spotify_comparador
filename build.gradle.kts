@@ -22,7 +22,7 @@ dependencies {
     implementation("org.slf4j:slf4j-simple:2.0.13")
     implementation("commons-codec:commons-codec:1.16.1")
     implementation("org.apache.commons:commons-math3:3.6.1")
-    implementation("org.apache.commons:commons-text:1.11.0")
+    implementation("org.apache.commons:commons-text:1.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.0.0-RC1")
