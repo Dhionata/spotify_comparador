@@ -4,17 +4,17 @@ import io.ktor.client.*
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
-import spotify.SpotifySpotifyPlaylistIdProvider.getPlaylistID
+import spotify.contract.ISpotifyPlaylistIdProvider
 import spotify.contract.ISpotifyResponse
 import spotify.contract.ISpotifyTokenProvider
 import ui.JOptionPaneUserInput
 import ui.UserInput
-import javax.swing.JOptionPane
 
 class SpotifyResponse(
     private val client: HttpClient = Spotify.client,
     private val spotifyTokenProvider: ISpotifyTokenProvider = SpotifyTokenProvider(),
-    private val userInput: UserInput = JOptionPaneUserInput
+    private val userInput: UserInput = JOptionPaneUserInput,
+    private val playlistID: ISpotifyPlaylistIdProvider = SpotifySpotifyPlaylistIdProvider
 ) : ISpotifyResponse {
     private var token: String? = null
     private lateinit var playlistIdPrincipal: String
@@ -37,7 +37,7 @@ class SpotifyResponse(
                 token = spotifyTokenProvider.getAccessToken()
             }
 
-            val playlistId = getPlaylistID(url)
+            val playlistId = playlistID.getPlaylistID(url)
 
             response = client.get("https://api.spotify.com/v1/playlists/$playlistId") {
                 headers {
@@ -46,14 +46,10 @@ class SpotifyResponse(
             }
 
             if (response.status == HttpStatusCode.NotFound) {
-                JOptionPane.showMessageDialog(
-                    null, "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente."
-                )
+                userInput.playlistNotFound()
                 url = ""
             } else if (response.status != HttpStatusCode.OK) {
-                JOptionPane.showMessageDialog(
-                    null, response.toString(), "Fluxo inesperado ao fazer a requisição", JOptionPane.WARNING_MESSAGE
-                )
+                userInput.unexpectedFlow(response)
             }
         } while (response.status == HttpStatusCode.NotFound)
         return response

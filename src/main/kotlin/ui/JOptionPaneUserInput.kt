@@ -1,5 +1,6 @@
 package ui
 
+import io.ktor.client.statement.*
 import javax.swing.JOptionPane
 import kotlin.system.exitProcess
 
@@ -114,5 +115,17 @@ object JOptionPaneUserInput : UserInput {
         )
         handleCloseOption(result)
         return result
+    }
+
+    override fun playlistNotFound() {
+        JOptionPane.showMessageDialog(
+            null, "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente."
+        )
+    }
+
+    override fun unexpectedFlow(response: HttpResponse) {
+        JOptionPane.showMessageDialog(
+            null, response.toString(), "Fluxo inesperado ao fazer a requisição", JOptionPane.WARNING_MESSAGE
+        )
     }
 }
