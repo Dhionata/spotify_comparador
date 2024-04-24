@@ -1,8 +1,9 @@
 package ui
 
 import io.ktor.client.statement.*
+import javax.swing.JFileChooser
 
-interface UserInput {
+interface IUserInput {
     fun getClientId(): String
     fun getClientSecret(): String
     fun getPlaylistUrl(): String
@@ -13,6 +14,8 @@ interface UserInput {
     fun withoutConfirmDialog(): Boolean
     fun choice(options: Array<String>): Int
     fun choice2(options2: Array<String>): Int
-    fun playlistNotFound()
-    fun unexpectedFlow(response: HttpResponse)
+    fun playlistNotFound(): Int
+    fun unexpectedFlow(response: HttpResponse): Int
+    fun fileChooser(): JFileChooser
+    fun error(e: Exception)
 }
