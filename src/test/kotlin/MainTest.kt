@@ -3,11 +3,9 @@ import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
 import spotify.RequestSpotifySongs
-import spotify.SpotifyResponse
 import ui.JOptionPaneUserInput
 import java.io.File
 import java.nio.file.Paths
-import javax.swing.JOptionPane
 import kotlin.test.Test
 
 class MainTest {
@@ -18,7 +16,7 @@ class MainTest {
     fun main() {
         try {
             runBlocking {
-                val songNamesFromSpotify = RequestSpotifySongs.makeRequest(SpotifyResponse(), spotifyPlaylistLink)
+                val songNamesFromSpotify = RequestSpotifySongs.makeRequest(url = spotifyPlaylistLink)
                 val fileTitles = SongRoot.fileTitles(directoryPath)
 
                 val choice = JOptionPaneUserInput.choice(
@@ -44,8 +42,7 @@ class MainTest {
                 }
             }
         } catch (e: Exception) {
-            JOptionPane.showMessageDialog(null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE)
-            e.stackTrace
+            JOptionPaneUserInput.error(e)
         }
     }
 }
