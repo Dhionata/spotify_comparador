@@ -4,6 +4,7 @@ import DamerauLevenshteinDistance
 import org.apache.commons.text.similarity.CosineDistance
 import org.apache.commons.text.similarity.JaccardDistance
 import org.apache.commons.text.similarity.LevenshteinDistance
+import ui.IUserInput
 import ui.JOptionPaneUserInput
 import ui.JOptionPaneUserInput.confirmDialog
 import javax.swing.JOptionPane
@@ -49,9 +50,9 @@ object SongMatcher {
      * If the user does not confirm the match, the song is added to the list of songs without a match.
      */
     fun confirmMatches(
-        matches: List<Triple<String, String, Double>>, choice: Int
+        matches: List<Triple<String, String, Double>>, choice: Int, userInput: IUserInput = JOptionPaneUserInput
     ): List<String> {
-        return if (JOptionPaneUserInput.withoutConfirmDialog()) {
+        return if (userInput.withoutConfirmDialog()) {
             matches.filterIndexed { index, (song1, song2, distance) ->
                 if (song2 == "") {
                     false
