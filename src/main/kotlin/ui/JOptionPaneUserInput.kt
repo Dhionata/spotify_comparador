@@ -1,10 +1,15 @@
 package ui
 
 import io.ktor.client.statement.*
+import javax.swing.JFileChooser
 import javax.swing.JOptionPane
+import javax.swing.UIManager
 import kotlin.system.exitProcess
 
-object JOptionPaneUserInput : UserInput {
+object JOptionPaneUserInput : IUserInput {
+    init {
+        UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
+    }
 
     private fun handleCloseOption(result: Int) {
         if (result == JOptionPane.CLOSED_OPTION) {
@@ -13,19 +18,31 @@ object JOptionPaneUserInput : UserInput {
     }
 
     override fun getClientId(): String {
-        return JOptionPane.showInputDialog(
-            "Digite o Spotify Spotify ID\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
-        )
+        var result: String
+        do {
+            result = JOptionPane.showInputDialog(
+                "Digite o Spotify Spotify ID\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
+            )
+        } while (result.isBlank())
+        return result
     }
 
     override fun getClientSecret(): String {
-        return JOptionPane.showInputDialog(
-            "Digite o Spotify Spotify Secret\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
-        )
+        var result: String
+        do {
+            result = JOptionPane.showInputDialog(
+                "Digite o Spotify Spotify Secret\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
+            )
+        } while (result.isBlank())
+        return result
     }
 
     override fun getPlaylistUrl(): String {
-        return JOptionPane.showInputDialog(null, "Insira a URL da playlist")
+        var result: String
+        do {
+            result = JOptionPane.showInputDialog(null, "Insira a URL da playlist")
+        } while (result.isBlank())
+        return result
     }
 
     /**
@@ -117,15 +134,41 @@ object JOptionPaneUserInput : UserInput {
         return result
     }
 
-    override fun playlistNotFound() {
-        JOptionPane.showMessageDialog(
-            null, "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente."
+    override fun playlistNotFound(): Int {
+        val result = JOptionPane.showConfirmDialog(
+            null,
+            "A playlist não foi encontrada. Por favor, verifique a URL e tente novamente.",
+            "Playlist não encontrada",
+            JOptionPane.DEFAULT_OPTION
         )
+        handleCloseOption(result)
+        return result
     }
 
-    override fun unexpectedFlow(response: HttpResponse) {
+    override fun unexpectedFlow(response: HttpResponse): Int {
+        val result = JOptionPane.showConfirmDialog(
+            null,
+            response.toString(),
+            "Fluxo inesperado ao fazer a requisição",
+            JOptionPane.WARNING_MESSAGE,
+            JOptionPane.DEFAULT_OPTION
+        )
+        handleCloseOption(result)
+        return result
+    }
+
+    override fun fileChooser(): JFileChooser {
+        return JFileChooser().apply {
+            fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+            val result = showOpenDialog(null)
+            handleCloseOption(result)
+        }
+    }
+
+    override fun error(e: Exception) {
+        e.stackTrace
         JOptionPane.showMessageDialog(
-            null, response.toString(), "Fluxo inesperado ao fazer a requisição", JOptionPane.WARNING_MESSAGE
+            null, e.message, e.javaClass.toString(), JOptionPane.ERROR_MESSAGE
         )
     }
 }
