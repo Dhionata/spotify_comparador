@@ -9,12 +9,12 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
 import spotify.contract.ISpotifyTokenProvider
+import ui.IUserInput
 import ui.JOptionPaneUserInput
-import ui.UserInput
 
 class SpotifyTokenProvider(
-    private val userInput: UserInput = JOptionPaneUserInput,
-    private val credentialsRepository: ICredentialsRepository = PreferencesCredentialsRepository,
+    private val userInput: IUserInput = JOptionPaneUserInput,
+    private val credentialsRepository: ICredentialsRepository = PreferencesCredentialsRepository(),
     private val client: HttpClient = Spotify.client
 ) : ISpotifyTokenProvider {
     override suspend fun getAccessToken(): String {
