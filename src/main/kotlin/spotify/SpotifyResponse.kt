@@ -31,11 +31,7 @@ class SpotifyResponse(
             }
             val playlistID = uriProvider.playlistID(url)
 
-            response = client.get("https://api.spotify.com/v1/playlists/$playlistID") {
-                headers {
-                    append("Authorization", "Bearer $token")
-                }
-            }
+            response = httpResponse("https://api.spotify.com/v1/playlists/$playlistID")
 
             if (response.status == HttpStatusCode.NotFound) {
                 userInput.playlistNotFound()
@@ -48,8 +44,8 @@ class SpotifyResponse(
         return response
     }
 
-    override suspend fun secondHttpResponse(urlParameter: String): HttpResponse {
-        return client.get(urlParameter) {
+    override suspend fun httpResponse(url: String): HttpResponse {
+        return client.get(url) {
             headers {
                 append("Authorization", "Bearer $token")
             }
