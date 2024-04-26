@@ -15,5 +15,6 @@ interface ISpotifyResponse {
      * @param urlParameter the query parameter to append to the URL
      * @return the HTTP response
      */
-    suspend fun httpResponse(urlParameter: String = ""): HttpResponse
+    suspend fun firstHttpResponse(urlParameter: String = ""): HttpResponse
+    suspend fun secondHttpResponse(urlParameter: String): HttpResponse
 }
