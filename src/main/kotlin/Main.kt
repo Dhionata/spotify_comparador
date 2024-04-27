@@ -12,8 +12,7 @@ fun main() {
             val songNamesFromSpotify = RequestSpotifySongs.makeRequest()
             val fileTitles = SongRoot.fileTitles()
 
-            val choice =
-                JOptionPaneUserInput.choice(arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine"))
+            val choice = JOptionPaneUserInput.choice(arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine"))
             val function = SongMatcher.choiceComparatorMethod(choice)
 
             val choice2 = JOptionPaneUserInput.choice2(arrayOf("Spotify", "Root"))
@@ -29,7 +28,7 @@ fun main() {
             )
 
             if (songWithoutMatch.isNotEmpty()) {
-                File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
+                File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
             }
         }
     } catch (e: Exception) {
