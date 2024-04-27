@@ -38,7 +38,7 @@ class MainTest {
                 )
 
                 if (songWithoutMatch.isNotEmpty()) {
-                    File("songsWithoutMatch").writeText(songWithoutMatch.joinToString("\n"))
+                    File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
                 }
             }
         } catch (e: Exception) {
