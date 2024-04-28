@@ -8,6 +8,25 @@ object SongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
     private const val ALMOST_ZERO: Double = 2.220446049250313E-16
 
+    private fun processSong(
+        primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
+    ): Triple<String, String, Double> {
+        val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
+
+        for (secondaryElement in secondaryList) {
+            val distance = distanceFunction(primaryElement, secondaryElement)
+            pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
+            if (distance <= ALMOST_ZERO) {
+                return pairWithDistances.last()
+            }
+        }
+        return if (pairWithDistances.distinctBy { it.third }.size > 1) {
+            pairWithDistances.minByOrNull { it.third }!!
+        } else {
+            Triple(primaryElement, "", Double.POSITIVE_INFINITY)
+        }
+    }
+
     /**
      * Runs the song processing algorithm.
      *
@@ -40,21 +59,8 @@ object SongProcessor {
 
         primaryListMap.map { primaryElement ->
             async {
-                val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
-
-                for (secondaryElement in mapSecondaryList) {
-                    val distance = distanceFunction(primaryElement, secondaryElement)
-                    pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
-                    if (distance <= ALMOST_ZERO) {
-                        return@async pairWithDistances.last()
-                    }
-                }
-                if (pairWithDistances.distinctBy { it.third }.size > 1) {
-                    return@async pairWithDistances.minByOrNull { it.third }!!
-                } else {
-                    return@async Triple(primaryElement, "", Double.POSITIVE_INFINITY)
-                }
+                processSong(primaryElement, mapSecondaryList, distanceFunction)
             }
-        }.awaitAll().filter { it.third > ALMOST_ZERO }
+        }.awaitAll().filter { it.third > ALMOST_ZERO && it.second != "" }
     }
 }
