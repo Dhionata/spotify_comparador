@@ -1,9 +1,7 @@
 package song
 
 import DamerauLevenshteinDistance
-import org.apache.commons.text.similarity.CosineDistance
-import org.apache.commons.text.similarity.JaccardDistance
-import org.apache.commons.text.similarity.LevenshteinDistance
+import org.apache.commons.text.similarity.*
 import ui.IUserInput
 import ui.JOptionPaneUserInput
 import ui.JOptionPaneUserInput.confirmDialog
@@ -22,6 +20,9 @@ object SongMatcher {
      * - 1: Damerau-Levenshtein Distance - Similar to Levenshtein but allows transposition of two adjacent characters.
      * - 2: Jaccard Distance - Measures dissimilarity between sample sets, defined as the size of the intersection divided by the size of the union of the sample sets.
      * - 3: Cosine Distance - Measures the cosine of the angle between two vectors, providing a measure of how similar they are.
+     * - 4: Longest Common Subsequence Distance - Measures the length of the longest common subsequence between two strings. The higher the value, the more dissimilar the strings are.
+     * - 5: Jaro-Winkler Distance - Measures the similarity between two strings, taking into account transpositions
+     * of characters.
      *
      * @exception exitProcess If an invalid choice is provided.
      */
@@ -33,6 +34,8 @@ object SongMatcher {
             1 -> { song1: String, song2: String -> DamerauLevenshteinDistance.apply(song1, song2).toDouble() }
             2 -> { song1: String, song2: String -> JaccardDistance().apply(song1, song2) }
             3 -> { song1: String, song2: String -> CosineDistance().apply(song1, song2) }
+            4 -> { song1: String, song2: String -> LongestCommonSubsequenceDistance().apply(song1, song2).toDouble() }
+            5 -> { song1: String, song2: String -> JaroWinklerDistance().apply(song1, song2) }
 
             else -> exitProcess(-1)
         }
@@ -54,13 +57,9 @@ object SongMatcher {
     ): List<String> {
         return if (userInput.withoutConfirmDialog()) {
             matches.filterIndexed { index, (song1, song2, distance) ->
-                if (song2 == "") {
-                    false
-                } else {
-                    val currentSongNumber = index + 1
-                    val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
-                    dialogResult == JOptionPane.YES_OPTION
-                }
+                val currentSongNumber = index + 1
+                val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
+                dialogResult == JOptionPane.YES_OPTION
             }.map { it.first }
         } else {
             matches.map { it.first }
