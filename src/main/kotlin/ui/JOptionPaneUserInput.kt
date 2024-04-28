@@ -1,9 +1,7 @@
 package ui
 
 import io.ktor.client.statement.*
-import javax.swing.JFileChooser
-import javax.swing.JOptionPane
-import javax.swing.UIManager
+import javax.swing.*
 import kotlin.system.exitProcess
 
 object JOptionPaneUserInput : IUserInput {
@@ -45,22 +43,6 @@ object JOptionPaneUserInput : IUserInput {
         return result
     }
 
-    /**
-     * The `confirmDialog` function is used to display a dialog to the user to confirm a match between a song from
-     * Spotify and a song from the root source.
-     *
-     * @param song1 The title of the song from Spotify.
-     * @param song2 The title of the song from the root source.
-     * @param currentSongNumber The current song number in the list of matches.
-     * @param totalSongs The total number of songs in the list of matches.
-     * @param distance The distance metric between the song from Spotify and the song from the root source.
-     * @param choice The choice between Spotify and Root as a basis for comparison
-     * @return An integer representing the option chosen by the user in the dialog.
-     *
-     * This function displays a dialog to the user with the titles of the songs and the distance metric. The user can
-     * confirm the match or reject it. If the titles of the songs are equal, the function automatically confirms the
-     * match.
-     */
     override fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
     ): Int {
@@ -91,6 +73,22 @@ object JOptionPaneUserInput : IUserInput {
         }
     }
 
+    override fun optionsList(options: Array<String>): Int {
+        val list = JList(options)
+        val scrollPane = JScrollPane(list)
+        val result = JOptionPane.showOptionDialog(
+            null,
+            scrollPane,
+            "Escolha de Similaridade",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.PLAIN_MESSAGE,
+            null,
+            null, // Sem opções de botões
+            null // Opção padrão (nenhuma)
+        )
+        handleCloseOption(result)
+        return list.selectedIndex
+    }
 
     override fun withoutConfirmDialog(): Boolean {
         val result = JOptionPane.showConfirmDialog(
@@ -107,28 +105,13 @@ object JOptionPaneUserInput : IUserInput {
     override fun choice(options: Array<String>): Int {
         val result = JOptionPane.showOptionDialog(
             null,
-            "Escolha um método de similaridade.",
-            "Escolha de Similaridade",
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options,
-            options[0]
-        )
-        handleCloseOption(result)
-        return result
-    }
-
-    override fun choice2(options2: Array<String>): Int {
-        val result = JOptionPane.showOptionDialog(
-            null,
             "Escolha qual deve ser a lista base de comparação",
             "Escolha de lista",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
-            options2,
-            options2[0]
+            options,
+            options[0]
         )
         handleCloseOption(result)
         return result
