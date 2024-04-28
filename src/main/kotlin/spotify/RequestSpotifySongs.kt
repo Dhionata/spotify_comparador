@@ -23,9 +23,9 @@ object RequestSpotifySongs {
      * @return the list of songs from the playlist
      */
     suspend fun makeRequest(
-        spotifyResponse: ISpotifyResponse = SpotifyResponse(),
         url: String = "",
         limit: Int = 100,
+        spotifyResponse: ISpotifyResponse = SpotifyResponse(),
         spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider
     ): List<String> {
         val songNames = mutableListOf<String>()
