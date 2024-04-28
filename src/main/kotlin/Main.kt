@@ -5,6 +5,7 @@ import song.SongRoot
 import spotify.RequestSpotifySongs
 import ui.JOptionPaneUserInput
 import java.io.File
+import kotlin.system.exitProcess
 
 fun main() {
     try {
@@ -12,19 +13,21 @@ fun main() {
             val songNamesFromSpotify = RequestSpotifySongs.makeRequest()
             val fileTitles = SongRoot.fileTitles()
 
-            val choice = JOptionPaneUserInput.choice(arrayOf("Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine"))
-            val function = SongMatcher.choiceComparatorMethod(choice)
+            val options = arrayOf(
+                "Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine", "Longest Common Subsequence", "Jaro-Winkler"
+            )
+            val function = SongMatcher.choiceComparatorMethod(JOptionPaneUserInput.optionsList(options))
 
-            val choice2 = JOptionPaneUserInput.choice2(arrayOf("Spotify", "Root"))
+            val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
 
-            val (primaryList, secondaryList) = when (choice2) {
+            val (primaryList, secondaryList) = when (choice) {
                 0 -> songNamesFromSpotify to fileTitles
                 1 -> fileTitles to songNamesFromSpotify
-                else -> throw IllegalArgumentException("Opção inválida!")
+                else -> exitProcess(0)
             }
 
             val songWithoutMatch = SongMatcher.confirmMatches(
-                SongProcessor.processSongs(primaryList, secondaryList, function), choice2
+                SongProcessor.processSongs(primaryList, secondaryList, function), choice
             )
 
             if (songWithoutMatch.isNotEmpty()) {
