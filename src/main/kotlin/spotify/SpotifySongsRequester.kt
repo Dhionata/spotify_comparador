@@ -10,41 +10,46 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import spotify.contract.ISpotifyResponse
+import spotify.contract.ISpotifySongsRequester
 import spotify.contract.ISpotifyURIProvider
 
-object RequestSpotifySongs {
-    /**
-     * Makes a request to the Spotify API to get the songs from a playlist.
-     *
-     * @param spotifyResponse the interface to get the `HttpResponse`
-     * @param url the next url to request from
-     * @param limit the limit of items on the request
-     * @param spotifyURIProvider the firstHttpResponse and httpResponse provider
-     * @return the list of songs from the playlist
-     */
-    suspend fun makeRequest(
-        url: String = "",
-        limit: Int = 100,
-        spotifyResponse: ISpotifyResponse = SpotifyResponse(),
-        spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider
-    ): List<String> {
-        val songNames = mutableListOf<String>()
+class SpotifySongsRequester(
+    private val spotifyResponse: ISpotifyResponse = SpotifyResponse(),
+    private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider
+) : ISpotifySongsRequester {
+
+    override suspend fun makeRequest(url: String, limit: Int): List<String> {
         val initialResponse = spotifyResponse.firstHttpResponse(url).body<String>()
         val json = Json.parseToJsonElement(initialResponse).jsonObject
 
         val idFromJson = json["id"]?.jsonPrimitive?.content.toString()
         val totalTracksFromJson = json["tracks"]?.jsonObject?.get("total").toString().toIntOrNull() ?: 0
-        val numRequests = (totalTracksFromJson / limit) + (if (totalTracksFromJson % limit > 0) 1 else 0)
+        val numRequests = calculateNumRequests(totalTracksFromJson, limit)
 
+        val uriChannel = createUriChannel(idFromJson, numRequests, limit)
+        val songNames = getSongNames(uriChannel)
+
+        return songNames
+    }
+
+    private fun calculateNumRequests(totalTracks: Int, limit: Int): Int {
+        return (totalTracks / limit) + (if (totalTracks % limit > 0) 1 else 0)
+    }
+
+    private suspend fun createUriChannel(id: String, numRequests: Int, limit: Int): Channel<String> {
         val uriChannel = Channel<String>()
-        val consumerJob = CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(Dispatchers.IO).launch {
             repeat(numRequests) { offset ->
-                uriChannel.send(spotifyURIProvider.getNextURI(idFromJson, offset * limit))
+                uriChannel.send(spotifyURIProvider.getNextURI(id, offset * limit))
             }
             uriChannel.close()
         }
+        return uriChannel
+    }
 
-        val producerJob = CoroutineScope(Dispatchers.IO).launch {
+    private suspend fun getSongNames(uriChannel: Channel<String>): MutableList<String> {
+        val songNames = mutableListOf<String>()
+        CoroutineScope(Dispatchers.IO).launch {
             for (nextUrl in uriChannel) {
                 launch {
                     val response = spotifyResponse.httpResponse(nextUrl).body<String>()
@@ -57,11 +62,7 @@ object RequestSpotifySongs {
                     }
                 }
             }
-        }
-
-        producerJob.join()
-        consumerJob.join()
-
+        }.join()
         return songNames
     }
 }

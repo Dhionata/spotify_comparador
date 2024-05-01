@@ -2,7 +2,7 @@ import kotlinx.coroutines.runBlocking
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
-import spotify.RequestSpotifySongs
+import spotify.SpotifySongsRequester
 import ui.JOptionPaneUserInput
 import java.io.File
 import java.nio.file.Paths
@@ -17,7 +17,7 @@ class MainTest {
     fun main() {
         try {
             runBlocking {
-                val songNamesFromSpotify = RequestSpotifySongs.makeRequest(spotifyPlaylistLink)
+                val songNamesFromSpotify = SpotifySongsRequester().makeRequest(spotifyPlaylistLink)
                 val fileTitles = SongRoot.fileTitles(directoryPath)
 
                 val options = arrayOf(
