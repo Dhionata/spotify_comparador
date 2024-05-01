@@ -1,3 +1,8 @@
+package distance
+
+import kotlin.collections.set
+import kotlin.text.isEmpty
+
 object DamerauLevenshteinDistance {
     private const val DELETE_COST: Int = 1
     private const val INSERT_COST: Int = 1
