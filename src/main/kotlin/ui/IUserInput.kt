@@ -4,35 +4,86 @@ import io.ktor.client.statement.*
 import javax.swing.JFileChooser
 
 interface IUserInput {
+    /**
+     * Prompts the user to enter their Spotify ID.
+     * @return The Spotify ID entered by the user.
+     */
     fun getClientId(): String
+
+    /**
+     * Prompts the user to enter their Spotify Secret.
+     * @return The Spotify Secret entered by the user.
+     */
     fun getClientSecret(): String
+
+    /**
+     * Prompts the user to enter the URL of the playlist.
+     * @return The URL of the playlist entered by the user.
+     */
     fun getPlaylistUrl(): String
 
     /**
-     * The `confirmDialog` function is used to display a dialog to the user to confirm a match between a song from
-     * Spotify and a song from the root source.
-     *
-     * @param song1 The title of the song from Spotify.
-     * @param song2 The title of the song from the root source.
-     * @param currentSongNumber The current song number in the list of matches.
-     * @param totalSongs The total number of songs in the list of matches.
-     * @param distance The distance metric between the song from Spotify and the song from the root source.
-     * @param choice The choice between Spotify and Root as a basis for comparison
-     * @return An integer representing the option chosen by the user in the dialog.
-     *
-     * This function displays a dialog to the user with the titles of the songs and the distance metric. The user can
-     * confirm the match or reject it. If the titles of the songs are equal, the function automatically confirms the
-     * match.
+     * Displays a confirmation dialog to the user about a possible song match.
+     * @param song1 The first song.
+     * @param song2 The second song.
+     * @param currentSongNumber The current song number.
+     * @param totalSongs The total number of songs.
+     * @param distance The distance between the two songs.
+     * @param choice The choice of the user.
+     * @return The result of the confirmation dialog.
      */
     fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
     ): Int
 
+    /**
+     * Displays a confirmation dialog to the user asking if they want to save all non-perfect pairs without checking one by one.
+     * @return True if the user wants to save all non-perfect pairs without checking, false otherwise.
+     */
     fun withoutConfirmDialog(): Boolean
+
+    /**
+     * Displays a list of options to the user.
+     * @param options The options to be displayed.
+     * @return The index of the selected option.
+     */
     fun optionsList(options: Array<String>): Int
+
+    /**
+     * Displays a choice dialog to the user.
+     * @param options The options to be displayed.
+     * @return The index of the selected option.
+     */
     fun choice(options: Array<String>): Int
+
+    /**
+     * Displays a dialog to the user indicating that the playlist was not found.
+     * @return The result of the dialog.
+     */
     fun playlistNotFound(): Int
+
+    /**
+     * Displays a dialog to the user indicating an unexpected flow when making a request.
+     * @param response The response of the request.
+     * @return The result of the dialog.
+     */
     fun unexpectedFlow(response: HttpResponse): Int
+
+    /**
+     * Displays a file chooser to the user.
+     * @return The file chooser.
+     */
     fun fileChooser(): JFileChooser
+
+    /**
+     * Displays an error dialog to the user.
+     * @param e The exception that caused the error.
+     */
     fun error(e: Exception)
+
+    /**
+     * Handles the closing of the dialog. If the result is JOptionPane.CLOSED_OPTION, the program will exit.
+     * @param result The result of the dialog interaction.
+     */
+    fun handleCloseOption(result: Int)
 }

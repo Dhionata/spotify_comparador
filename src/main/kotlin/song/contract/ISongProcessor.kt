@@ -2,31 +2,40 @@ package song.contract
 
 interface ISongProcessor {
 
+    /**
+     * Processes a song.
+     *
+     * @param primaryElement The primary element to process.
+     * @param secondaryList The secondary list to process.
+     * @param distanceFunction The distance function to use in processing.
+     * @return A Triple containing the primary element, the secondary element, and the distance between them.
+     */
     fun processSong(
         primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
     ): Triple<String, String, Double>
 
     /**
-     * Runs the song processing algorithm.
+     * Processes multiple songs.
      *
-     * @param primaryList the primary list of song names or file titles
-     * @param secondaryList the secondary list of song names or file titles
-     * @param distanceFunction the distance calculator function
-     *
-     * This function takes two lists of strings and a distance function as input. It processes each string in the
-     * primary list against all strings in the secondary list using the provided distance function. The function returns
-     * a list of triples, where each triple contains a string from the primary list, a string from the secondary list,
-     * and the calculated distance between them.
-     *
-     * The function is designed to be flexible and can process either a list of song names from Spotify or a list of
-     * file titles from the root directory as the primary list. The secondary list is the other list that is not chosen
-     * as the primary list.
-     *
-     * The function uses Kotlin coroutines for efficient processing, especially when dealing with large lists.
+     * @param primaryList The primary list of songs to process.
+     * @param secondaryList The secondary list of songs to process.
+     * @param distanceFunction The distance function to use in processing.
+     * @return A list of Triple containing the primary element, the secondary element, and the distance between them for each song.
      */
     suspend fun processSongs(
         primaryList: List<String>,
         secondaryList: List<String>,
         distanceFunction: (String, String) -> Double,
     ): List<Triple<String, String, Double>>
+
+    /**
+     * Removes perfect pairs from two lists.
+     *
+     * @param primaryListMap The primary list of elements.
+     * @param secondaryListMap The secondary list of elements.
+     * @return A pair of lists, each containing the elements that are not perfect pairs.
+     */
+    fun removePerfectPairs(
+        primaryListMap: List<String>, secondaryListMap: List<String>
+    ): Pair<List<String>, List<String>>
 }
