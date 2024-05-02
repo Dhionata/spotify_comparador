@@ -5,11 +5,15 @@ import javax.swing.*
 import kotlin.system.exitProcess
 
 object JOptionPaneUserInput : IUserInput {
+
+    /**
+     * Initializes the look and feel of the UI to match the system's.
+     */
     init {
         UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
     }
 
-    private fun handleCloseOption(result: Int) {
+    override fun handleCloseOption(result: Int) {
         if (result == JOptionPane.CLOSED_OPTION) {
             exitProcess(0)
         }
@@ -47,30 +51,26 @@ object JOptionPaneUserInput : IUserInput {
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
     ): Int {
         val remainingSongs = totalSongs - currentSongNumber
-        return if (song1.equals(song2, true)) {
-            JOptionPane.YES_OPTION
-        } else {
-            val result = JOptionPane.showConfirmDialog(
-                null,
-                "Possible match for\n${
-                    if (choice == 0) {
-                        "{Spotify}"
-                    } else {
-                        "{Root}"
-                    }
-                }\n$song1\n${
-                    if (choice == 1) {
-                        "{Spotify}"
-                    } else {
-                        "{Root}"
-                    }
-                }\n${song2}\nDistance $distance\nDo you agree ?",
-                "Song $currentSongNumber/$remainingSongs/$totalSongs",
-                JOptionPane.YES_NO_OPTION
-            )
-            handleCloseOption(result)
-            return result
-        }
+        val result = JOptionPane.showConfirmDialog(
+            null,
+            "Possible match for\n${
+                if (choice == 0) {
+                    "{Spotify}"
+                } else {
+                    "{Root}"
+                }
+            }\n$song1\n${
+                if (choice == 1) {
+                    "{Spotify}"
+                } else {
+                    "{Root}"
+                }
+            }\n${song2}\nDistance $distance\nDo you agree ?",
+            "Song $currentSongNumber/$remainingSongs/$totalSongs",
+            JOptionPane.YES_NO_OPTION
+        )
+        handleCloseOption(result)
+        return result
     }
 
     override fun optionsList(options: Array<String>): Int {
