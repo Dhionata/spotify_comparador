@@ -79,7 +79,7 @@ object JOptionPaneUserInput : IUserInput {
         val result = JOptionPane.showOptionDialog(
             null,
             scrollPane,
-            "Escolha de Similaridade",
+            "Escolha o método de distância",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.PLAIN_MESSAGE,
             null,
@@ -93,7 +93,7 @@ object JOptionPaneUserInput : IUserInput {
     override fun withoutConfirmDialog(): Boolean {
         val result = JOptionPane.showConfirmDialog(
             null,
-            "Deseja salvar todas os pares não perfeitos sem verificar um " + "por um?",
+            "Deseja salvar todas os pares não perfeitos sem verificar um por um?",
             "Sem confirmação",
             JOptionPane.YES_NO_OPTION,
             JOptionPane.QUESTION_MESSAGE
