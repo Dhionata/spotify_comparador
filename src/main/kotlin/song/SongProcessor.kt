@@ -7,7 +7,7 @@ import song.contract.ISongProcessor
 
 object SongProcessor : ISongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
-    private const val ALMOST_ZERO: Double = 2.220446049250313E-16
+    private const val ALMOST_ZERO_FOR_COSINE_DISTANCE: Double = 2.220446049250313E-16
 
     override fun processSong(
         primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
@@ -17,7 +17,7 @@ object SongProcessor : ISongProcessor {
         for (secondaryElement in secondaryList) {
             val distance = distanceFunction(primaryElement, secondaryElement)
             pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
-            if (distance <= ALMOST_ZERO) {
+            if (distance <= ALMOST_ZERO_FOR_COSINE_DISTANCE) {
                 return pairWithDistances.last()
             }
         }
@@ -33,17 +33,31 @@ object SongProcessor : ISongProcessor {
         secondaryList: List<String>,
         distanceFunction: (String, String) -> Double,
     ): List<Triple<String, String, Double>> = coroutineScope {
-        val primaryListMap = primaryList.map {
+        var primaryListMap = primaryList.map {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
-        val mapSecondaryList = secondaryList.map {
+        var secondaryListMap = secondaryList.map {
             it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
         }
 
-        primaryListMap.map { primaryElement ->
+        val (filteredPrimaryListMap, filteredSecondaryListMap) = removePerfectPairs(primaryListMap, secondaryListMap)
+
+        filteredPrimaryListMap.map { primaryElement ->
             async {
-                processSong(primaryElement, mapSecondaryList, distanceFunction)
+                processSong(primaryElement, filteredSecondaryListMap, distanceFunction)
             }
-        }.awaitAll().filter { it.third > ALMOST_ZERO && it.second != "" }
+        }.awaitAll().filter { it.third > ALMOST_ZERO_FOR_COSINE_DISTANCE }
+    }
+
+    override fun removePerfectPairs(
+        primaryListMap: List<String>, secondaryListMap: List<String>
+    ): Pair<List<String>, List<String>> {
+        val perfectPairs = primaryListMap.filter { primaryElement ->
+            secondaryListMap.any { secondaryElement ->
+                primaryElement.equals(secondaryElement, true)
+            }
+        }
+
+        return Pair(primaryListMap.filterNot { it in perfectPairs }, secondaryListMap.filterNot { it in perfectPairs })
     }
 }
