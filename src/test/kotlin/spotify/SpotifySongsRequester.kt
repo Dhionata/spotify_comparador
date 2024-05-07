@@ -4,6 +4,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import spotify.contract.ISpotifySongsRequester
+import java.util.logging.Logger
 import kotlin.time.measureTime
 
 class SpotifySongsRequesterTest {
@@ -12,10 +13,12 @@ class SpotifySongsRequesterTest {
 
     @Test
     fun makeRequest() {
-        println(measureTime {
-            runBlocking {
-                Assertions.assertTrue(spotifySongsRequester.makeRequest(url = spotifyPlaylistLink).size >= 1658)
-            }
-        })
+        Logger.getGlobal().info {
+            measureTime {
+                runBlocking {
+                    Assertions.assertTrue(spotifySongsRequester.makeRequest(url = spotifyPlaylistLink).size >= 1658)
+                }
+            }.toString()
+        }
     }
 }
