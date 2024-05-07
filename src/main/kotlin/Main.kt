@@ -5,7 +5,6 @@ import song.SongRoot
 import spotify.SpotifySongsRequester
 import ui.JOptionPaneUserInput
 import java.io.File
-import kotlin.system.exitProcess
 
 fun main() {
     try {
@@ -23,7 +22,7 @@ fun main() {
             val (primaryList, secondaryList) = when (choice) {
                 0 -> songNamesFromSpotify to fileTitles
                 1 -> fileTitles to songNamesFromSpotify
-                else -> exitProcess(0)
+                else -> throw Exception("Como diria o Thanos: \"impossível!\"")
             }
 
             val songWithoutMatch = SongMatcher.confirmMatches(
