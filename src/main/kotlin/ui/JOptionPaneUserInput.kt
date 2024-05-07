@@ -68,6 +68,7 @@ object JOptionPaneUserInput : IUserInput {
 
     override fun optionsList(options: Array<String>): Int {
         val list = JList(options)
+        list.selectedIndex = 0
         val scrollPane = JScrollPane(list)
         val result = JOptionPane.showOptionDialog(
             null,
