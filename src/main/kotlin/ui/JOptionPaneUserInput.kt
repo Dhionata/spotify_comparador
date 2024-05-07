@@ -19,33 +19,26 @@ object JOptionPaneUserInput : IUserInput {
         }
     }
 
-    override fun getClientId(): String {
+    private fun getInput(message: String): String {
         var result: String
         do {
-            result = JOptionPane.showInputDialog(
-                "Digite o Spotify Spotify ID\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
-            )
+            val input = JOptionPane.showInputDialog(null, message)
+            if (input == null) {
+                handleCloseOption(-1)
+            }
+            result = input
         } while (result.isBlank())
         return result
     }
 
-    override fun getClientSecret(): String {
-        var result: String
-        do {
-            result = JOptionPane.showInputDialog(
-                "Digite o Spotify Spotify Secret\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
-            )
-        } while (result.isBlank())
-        return result
-    }
+    override fun getClientId() =
+        getInput("Digite o Spotify Spotify ID\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/")
 
-    override fun getPlaylistUrl(): String {
-        var result: String
-        do {
-            result = JOptionPane.showInputDialog(null, "Insira a URL da playlist")
-        } while (result.isBlank())
-        return result
-    }
+    override fun getClientSecret() = getInput(
+        "Digite o Spotify Spotify Secret\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
+    )
+
+    override fun getPlaylistUrl() = getInput("Insira a URL da playlist")
 
     override fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
@@ -82,7 +75,7 @@ object JOptionPaneUserInput : IUserInput {
             "Escolha o método de distância",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.PLAIN_MESSAGE,
-            null,
+            null, // Sem ícone
             null, // Sem opções de botões
             null // Opção padrão (nenhuma)
         )
