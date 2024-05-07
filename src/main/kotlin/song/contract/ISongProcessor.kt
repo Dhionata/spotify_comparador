@@ -20,7 +20,8 @@ interface ISongProcessor {
      * @param primaryList The primary list of songs to process.
      * @param secondaryList The secondary list of songs to process.
      * @param distanceFunction The distance function to use in processing.
-     * @return A list of Triple containing the primary element, the secondary element, and the distance between them for each song.
+     * @return A list of Triple containing the primary element, the secondary element, and the distance between them
+     * for each song.
      */
     suspend fun processSongs(
         primaryList: List<String>,

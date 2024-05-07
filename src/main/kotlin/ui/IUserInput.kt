@@ -37,7 +37,8 @@ interface IUserInput {
     ): Int
 
     /**
-     * Displays a confirmation dialog to the user asking if they want to save all non-perfect pairs without checking one by one.
+     * Displays a confirmation dialog to the user asking if they want to save all non-perfect pairs without checking
+     * one by one.
      * @return True if the user wants to save all non-perfect pairs without checking, false otherwise.
      */
     fun withoutConfirmDialog(): Boolean
