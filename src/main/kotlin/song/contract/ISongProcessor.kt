@@ -38,4 +38,12 @@ interface ISongProcessor {
     fun removePerfectPairs(
         primaryListMap: List<String>, secondaryListMap: List<String>
     ): Pair<List<String>, List<String>>
+
+    /**
+     * Lowercase and remove accents.
+     *
+     * @param title the name of the song
+     * @return A String without accents and in lowercase
+     */
+    fun lowerCaseAndAccents(title: String): String
 }

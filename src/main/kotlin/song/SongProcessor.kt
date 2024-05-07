@@ -4,6 +4,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import song.contract.ISongProcessor
+import java.text.Normalizer
 
 object SongProcessor : ISongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
@@ -33,12 +34,8 @@ object SongProcessor : ISongProcessor {
         secondaryList: List<String>,
         distanceFunction: (String, String) -> Double,
     ): List<Triple<String, String, Double>> = coroutineScope {
-        var primaryListMap = primaryList.map {
-            it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
-        }
-        var secondaryListMap = secondaryList.map {
-            it.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
-        }
+        var primaryListMap = primaryList.map { lowerCaseAndAccents(it) }
+        var secondaryListMap = secondaryList.map { lowerCaseAndAccents(it) }
 
         val (filteredPrimaryListMap, filteredSecondaryListMap) = removePerfectPairs(primaryListMap, secondaryListMap)
 
@@ -59,5 +56,11 @@ object SongProcessor : ISongProcessor {
         }
 
         return Pair(primaryListMap.filterNot { it in perfectPairs }, secondaryListMap.filterNot { it in perfectPairs })
+    }
+
+    override fun lowerCaseAndAccents(input: String): String {
+        return input.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
+            .let { Normalizer.normalize(it, Normalizer.Form.NFD) }
+            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
     }
 }
