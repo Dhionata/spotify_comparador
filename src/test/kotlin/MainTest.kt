@@ -1,4 +1,5 @@
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
@@ -6,7 +7,6 @@ import spotify.SpotifySongsRequester
 import ui.JOptionPaneUserInput
 import java.io.File
 import java.nio.file.Paths
-import kotlin.system.exitProcess
 import kotlin.test.Test
 
 class MainTest {
@@ -15,40 +15,42 @@ class MainTest {
 
     @Test
     fun main() {
-        try {
-            runBlocking {
-                val songNamesFromSpotify = SpotifySongsRequester().makeRequest(spotifyPlaylistLink)
-                val fileTitles = SongRoot.fileTitles(directoryPath)
+        Assertions.assertDoesNotThrow {
+            try {
+                runBlocking {
+                    val songNamesFromSpotify = SpotifySongsRequester().makeRequest(spotifyPlaylistLink)
+                    val fileTitles = SongRoot.fileTitles(directoryPath)
 
-                val options = arrayOf(
-                    "Levenshtein",
-                    "Damerau-Levenshtein",
-                    "Jaccard",
-                    "Cosine",
-                    "Longest Common Subsequence",
-                    "Jaro-Winkler"
-                )
+                    val options = arrayOf(
+                        "Levenshtein",
+                        "Damerau-Levenshtein",
+                        "Jaccard",
+                        "Cosine",
+                        "Longest Common Subsequence",
+                        "Jaro-Winkler"
+                    )
 
-                val function = SongMatcher.choiceComparatorMethod(JOptionPaneUserInput.optionsList(options))
+                    val function = SongMatcher.choiceComparatorMethod(JOptionPaneUserInput.optionsList(options))
 
-                val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
+                    val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
 
-                val (primaryList, secondaryList) = when (choice) {
-                    0 -> songNamesFromSpotify to fileTitles
-                    1 -> fileTitles to songNamesFromSpotify
-                    else -> exitProcess(0)
+                    val (primaryList, secondaryList) = when (choice) {
+                        0 -> songNamesFromSpotify to fileTitles
+                        1 -> fileTitles to songNamesFromSpotify
+                        else -> throw Exception("Como diria o Thanos: 'impossível!'")
+                    }
+
+                    val songWithoutMatch = SongMatcher.confirmMatches(
+                        SongProcessor.processSongs(primaryList, secondaryList, function), choice
+                    )
+
+                    if (songWithoutMatch.isNotEmpty()) {
+                        File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
+                    }
                 }
-
-                val songWithoutMatch = SongMatcher.confirmMatches(
-                    SongProcessor.processSongs(primaryList, secondaryList, function), choice
-                )
-
-                if (songWithoutMatch.isNotEmpty()) {
-                    File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
-                }
+            } catch (e: Exception) {
+                JOptionPaneUserInput.error(e)
             }
-        } catch (e: Exception) {
-            JOptionPaneUserInput.error(e)
         }
     }
 }
