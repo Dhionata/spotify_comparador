@@ -34,7 +34,7 @@ object SongMatcher : ISongMatcher {
                 .filterIndexed { index, (song1, song2, distance) ->
                     val currentSongNumber = index + 1
                     val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
-                    dialogResult == JOptionPane.YES_OPTION
+                    dialogResult != JOptionPane.YES_OPTION
                 }.map { it.first }
             immediateMatches + otherMatches
         } else {
