@@ -5,6 +5,7 @@ build/
 !**/src/test/**/build/
 songsWithoutMatch
 songsWithoutMatch.txt
+*SongsWithoutMatch*.txt
 
 ### IntelliJ IDEA ###
 .idea/modules.xml
