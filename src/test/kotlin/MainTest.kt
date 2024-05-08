@@ -29,23 +29,28 @@ class MainTest {
                         "Longest Common Subsequence",
                         "Jaro-Winkler"
                     )
-
-                    val function = SongMatcher.choiceComparatorMethod(JOptionPaneUserInput.optionsList(options))
+                    val method = JOptionPaneUserInput.optionsList(options)
+                    val function = SongMatcher.choiceComparatorMethod(method)
+                    val methodName = options[method]
 
                     val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
 
-                    val (primaryList, secondaryList) = when (choice) {
-                        0 -> songNamesFromSpotify to fileTitles
-                        1 -> fileTitles to songNamesFromSpotify
-                        else -> throw Exception("Como diria o Thanos: 'impossível!'")
+                    val (primaryList, secondaryList) = if (choice == 0) {
+                        songNamesFromSpotify to fileTitles
+                    } else {
+                        fileTitles to songNamesFromSpotify
                     }
 
-                    val songWithoutMatch = SongMatcher.confirmMatches(
+                    val songsWithoutMatch = SongMatcher.confirmMatches(
                         SongProcessor.processSongs(primaryList, secondaryList, function), choice
                     )
 
-                    if (songWithoutMatch.isNotEmpty()) {
-                        File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
+                    if (songsWithoutMatch.isNotEmpty()) {
+                        File(
+                            "${
+                                if (choice == 0) "Spotify" else "Root"
+                            }SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
+                        ).writeText(songsWithoutMatch.joinToString("\n"))
                     }
                 }
             } catch (e: Exception) {

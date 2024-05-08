@@ -15,14 +15,16 @@ fun main() {
             val options = arrayOf(
                 "Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine", "Longest Common Subsequence", "Jaro-Winkler"
             )
-            val function = SongMatcher.choiceComparatorMethod(JOptionPaneUserInput.optionsList(options))
+            val method = JOptionPaneUserInput.optionsList(options)
+            val function = SongMatcher.choiceComparatorMethod(method)
+            val methodName = options[method]
 
             val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
 
-            val (primaryList, secondaryList) = when (choice) {
-                0 -> songNamesFromSpotify to fileTitles
-                1 -> fileTitles to songNamesFromSpotify
-                else -> throw Exception("Como diria o Thanos: \"impossível!\"")
+            val (primaryList, secondaryList) = if (choice == 0) {
+                songNamesFromSpotify to fileTitles
+            } else {
+                fileTitles to songNamesFromSpotify
             }
 
             val songWithoutMatch = SongMatcher.confirmMatches(
@@ -30,7 +32,11 @@ fun main() {
             )
 
             if (songWithoutMatch.isNotEmpty()) {
-                File("songsWithoutMatch.txt").writeText(songWithoutMatch.joinToString("\n"))
+                File(
+                    "${
+                        if (choice == 0) "Spotify" else "Root"
+                    }SongsWithoutMatch$methodName${songWithoutMatch.hashCode()}.txt"
+                ).writeText(songWithoutMatch.joinToString("\n"))
             }
         }
     } catch (e: Exception) {
