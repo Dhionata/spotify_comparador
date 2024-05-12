@@ -6,17 +6,19 @@ import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*
 
 /**
- * The `Spotify` object contains a single property, `client`, which is an instance of `HttpClient`.
- *
- * The `HttpClient` is configured with the `CIO` engine and has the `ContentNegotiation` feature installed. This
- * feature is configured to use JSON.
- *
- * This setup allows the `client` to send HTTP requests and handle responses with JSON content.
+ * Utility class for interacting with the Spotify API.
  */
-object Spotify {
-    val client: HttpClient = HttpClient(CIO) {
-        install(ContentNegotiation) {
-            json()
+class Spotify {
+    companion object {
+        /**
+         * HTTP client instance configured to make requests to the Spotify API.
+         *
+         * The client utilizes the CIO engine and has ContentNegotiation installed with JSON support.
+         */
+        val client: HttpClient = HttpClient(CIO) {
+            install(ContentNegotiation) {
+                json()
+            }
         }
     }
 }
