@@ -10,7 +10,7 @@ import song.contract.ISongRoot
 import ui.IUserInput
 import java.io.File
 
-object SongRoot : ISongRoot {
+class SongRoot : ISongRoot {
 
     override fun fileTitles(directoryPath: String?, userInput: IUserInput): List<String> = runBlocking {
         val root = if (directoryPath != null) {
