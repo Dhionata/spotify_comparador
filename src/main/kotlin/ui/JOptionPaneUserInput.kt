@@ -4,7 +4,7 @@ import io.ktor.client.statement.*
 import javax.swing.*
 import kotlin.system.exitProcess
 
-object JOptionPaneUserInput : IUserInput {
+class JOptionPaneUserInput : IUserInput {
 
     /**
      * Initializes the look and feel of the UI to match the system's.

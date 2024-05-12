@@ -13,7 +13,7 @@ import ui.IUserInput
 import ui.JOptionPaneUserInput
 
 class SpotifyTokenProvider(
-    private val userInput: IUserInput = JOptionPaneUserInput,
+    private val userInput: IUserInput = JOptionPaneUserInput(),
     private val credentialsRepository: ICredentialsRepository = PreferencesCredentialsRepository(),
     private val client: HttpClient = Spotify.client
 ) : ISpotifyTokenProvider {

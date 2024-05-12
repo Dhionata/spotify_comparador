@@ -12,5 +12,5 @@ interface ISongRoot {
      * @param directoryPath the path of the directory to search for files (optional)
      * @return a list of file titles
      */
-    fun fileTitles(directoryPath: String? = null, userInput: IUserInput = JOptionPaneUserInput): List<String>
+    fun fileTitles(directoryPath: String? = null, userInput: IUserInput = JOptionPaneUserInput()): List<String>
 }

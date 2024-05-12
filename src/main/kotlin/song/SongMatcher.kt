@@ -4,10 +4,9 @@ import distance.DamerauLevenshteinDistance
 import org.apache.commons.text.similarity.*
 import song.contract.ISongMatcher
 import ui.IUserInput
-import ui.JOptionPaneUserInput.confirmDialog
 import javax.swing.JOptionPane
 
-object SongMatcher : ISongMatcher {
+open class SongMatcher : ISongMatcher {
 
     override fun choiceComparatorMethod(
         choice: Int
@@ -33,7 +32,9 @@ object SongMatcher : ISongMatcher {
             val otherMatches = matches.filterNot { it.second == "" || it.third == Double.POSITIVE_INFINITY }
                 .filterIndexed { index, (song1, song2, distance) ->
                     val currentSongNumber = index + 1
-                    val dialogResult = confirmDialog(song1, song2, currentSongNumber, matches.size, distance, choice)
+                    val dialogResult = userInput.confirmDialog(
+                        song1, song2, currentSongNumber, matches.size, distance, choice
+                    )
                     dialogResult != JOptionPane.YES_OPTION
                 }.map { it.first }
             immediateMatches + otherMatches
