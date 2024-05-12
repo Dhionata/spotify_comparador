@@ -6,9 +6,9 @@ import kotlinx.coroutines.coroutineScope
 import song.contract.ISongProcessor
 import java.text.Normalizer
 
-object SongProcessor : ISongProcessor {
+class SongProcessor : ISongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
-    private const val ALMOST_ZERO_FOR_COSINE_DISTANCE: Double = 2.220446049250313E-16
+    private val ALMOST_ZERO_FOR_COSINE_DISTANCE: Double = 2.220446049250313E-16
 
     override fun processSong(
         primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
