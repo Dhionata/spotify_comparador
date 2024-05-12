@@ -3,7 +3,12 @@ import org.junit.jupiter.api.Assertions
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
+import song.contract.ISongMatcher
+import song.contract.ISongProcessor
+import song.contract.ISongRoot
 import spotify.SpotifySongsRequester
+import spotify.contract.ISpotifySongsRequester
+import ui.IUserInput
 import ui.JOptionPaneUserInput
 import java.io.File
 import java.nio.file.Paths
@@ -13,13 +18,19 @@ class MainTest {
     private val spotifyPlaylistLink = "https://open.spotify.com/playlist/02BUWqOkkAWvpq9PX80ipF?si=2813086dc6354ed3"
     private val directoryPath = Paths.get(System.getProperty("user.home") + "\\Music").toString()
 
+    private val userInput: IUserInput = JOptionPaneUserInput()
+    private val songMatcher: ISongMatcher = SongMatcher()
+    private val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester()
+    private val songRoot: ISongRoot = SongRoot()
+    private val songProcessor: ISongProcessor = SongProcessor()
+
     @Test
     fun main() {
         Assertions.assertDoesNotThrow {
             try {
                 runBlocking {
-                    val songNamesFromSpotify = SpotifySongsRequester().makeRequest(spotifyPlaylistLink)
-                    val fileTitles = SongRoot.fileTitles(directoryPath)
+                    val songNamesFromSpotify = spotifySongsRequester.makeRequest(spotifyPlaylistLink)
+                    val fileTitles = songRoot.fileTitles(directoryPath)
 
                     val options = arrayOf(
                         "Levenshtein",
@@ -29,11 +40,11 @@ class MainTest {
                         "Longest Common Subsequence",
                         "Jaro-Winkler"
                     )
-                    val method = JOptionPaneUserInput.optionsList(options)
-                    val function = SongMatcher.choiceComparatorMethod(method)
+                    val method = userInput.optionsList(options)
+                    val function = songMatcher.choiceComparatorMethod(method)
                     val methodName = options[method]
 
-                    val choice = JOptionPaneUserInput.choice(arrayOf("Spotify", "Root"))
+                    val choice = userInput.choice(arrayOf("Spotify", "Root"))
 
                     val (primaryList, secondaryList) = if (choice == 0) {
                         songNamesFromSpotify to fileTitles
@@ -41,8 +52,8 @@ class MainTest {
                         fileTitles to songNamesFromSpotify
                     }
 
-                    val songsWithoutMatch = SongMatcher.confirmMatches(
-                        SongProcessor.processSongs(primaryList, secondaryList, function), choice
+                    val songsWithoutMatch = songMatcher.confirmMatches(
+                        songProcessor.processSongs(primaryList, secondaryList, function), choice
                     )
 
                     if (songsWithoutMatch.isNotEmpty()) {
@@ -54,7 +65,7 @@ class MainTest {
                     }
                 }
             } catch (e: Exception) {
-                JOptionPaneUserInput.error(e)
+                userInput.error(e)
             }
         }
     }
