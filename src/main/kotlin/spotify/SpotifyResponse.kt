@@ -14,7 +14,7 @@ class SpotifyResponse(
     private val client: HttpClient = Spotify.client,
     private val spotifyTokenProvider: ISpotifyTokenProvider = SpotifyTokenProvider(),
     private val userInput: IUserInput = JOptionPaneUserInput(),
-    private val uriProvider: ISpotifyURIProvider = SpotifyURIProvider
+    private val uriProvider: ISpotifyURIProvider = SpotifyURIProvider()
 ) : ISpotifyResponse {
     private lateinit var token: String
 
