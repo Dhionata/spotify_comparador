@@ -2,7 +2,7 @@ package spotify
 
 import spotify.contract.ISpotifyURIProvider
 
-object SpotifyURIProvider : ISpotifyURIProvider {
+class SpotifyURIProvider : ISpotifyURIProvider {
 
     override fun playlistID(urlParameter: String): String {
         return urlParameter.substringAfter("playlist/").substringBefore("?si=")
