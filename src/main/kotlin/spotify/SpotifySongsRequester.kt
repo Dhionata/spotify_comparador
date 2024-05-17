@@ -1,11 +1,12 @@
 package spotify
 
 import io.ktor.client.call.*
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -15,7 +16,7 @@ import spotify.contract.ISpotifyURIProvider
 
 class SpotifySongsRequester(
     private val spotifyResponse: ISpotifyResponse = SpotifyResponse(),
-    private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider
+    private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider()
 ) : ISpotifySongsRequester {
 
     override suspend fun makeRequest(url: String, limit: Int): List<String> {
@@ -23,46 +24,31 @@ class SpotifySongsRequester(
         val json = Json.parseToJsonElement(initialResponse).jsonObject
 
         val idFromJson = json["id"]?.jsonPrimitive?.content.toString()
-        val totalTracksFromJson = json["tracks"]?.jsonObject?.get("total").toString().toIntOrNull() ?: 0
+        val totalTracksFromJson = json["tracks"]?.jsonObject?.get("total")?.jsonPrimitive?.intOrNull ?: 0
         val numRequests = calculateNumRequests(totalTracksFromJson, limit)
 
-        val uriChannel = createUriChannel(idFromJson, numRequests, limit)
-        val songNames = getSongNames(uriChannel)
-
-        return songNames
+        return getSongNames(idFromJson, numRequests, limit)
     }
 
     private fun calculateNumRequests(totalTracks: Int, limit: Int): Int {
-        return (totalTracks / limit) + (if (totalTracks % limit > 0) 1 else 0)
+        return (totalTracks / limit) + if (totalTracks % limit > 0) 1 else 0
     }
 
-    private suspend fun createUriChannel(id: String, numRequests: Int, limit: Int): Channel<String> {
-        val uriChannel = Channel<String>()
-        CoroutineScope(Dispatchers.IO).launch {
-            repeat(numRequests) { offset ->
-                uriChannel.send(spotifyURIProvider.getNextURI(id, offset * limit))
-            }
-            uriChannel.close()
-        }
-        return uriChannel
-    }
+    private suspend fun getSongNames(id: String, numRequests: Int, limit: Int): List<String> = coroutineScope {
+        val uris = (0 until numRequests).map { offset ->
+            async(Dispatchers.IO) { spotifyURIProvider.getNextURI(id, offset * limit) }
+        }.awaitAll()
 
-    private suspend fun getSongNames(uriChannel: Channel<String>): MutableList<String> {
-        val songNames = mutableListOf<String>()
-        CoroutineScope(Dispatchers.IO).launch {
-            for (nextUrl in uriChannel) {
-                launch {
-                    val response = spotifyResponse.httpResponse(nextUrl).body<String>()
-                    val jsonResponse = Json.parseToJsonElement(response).jsonObject
-                    val items = (jsonResponse["items"] ?: jsonResponse["tracks"]?.jsonObject?.get("items"))?.jsonArray
-                    items?.let {
-                        songNames += it.mapNotNull { item ->
-                            item.jsonObject["track"]?.jsonObject?.get("name")?.jsonPrimitive?.content
-                        }
-                    }
-                }
+        return@coroutineScope uris.map { uri ->
+            async(Dispatchers.IO) {
+                val response = spotifyResponse.httpResponse(uri).body<String>()
+                val jsonResponse = Json.parseToJsonElement(response).jsonObject
+                val items = (jsonResponse["items"] ?: jsonResponse["tracks"]?.jsonObject?.get("items"))?.jsonArray
+                items?.mapNotNull { item ->
+                    item.jsonObject["track"]?.jsonObject?.get("name")?.jsonPrimitive?.content
+                } ?: emptyList()
             }
-        }.join()
-        return songNames
+        }.awaitAll().flatten()
+
     }
 }
