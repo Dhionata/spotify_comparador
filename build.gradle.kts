@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.0.0-RC2"
-    kotlin("plugin.serialization") version "2.0.0-RC2"
+    kotlin("jvm") version "2.0.0"
+    kotlin("plugin.serialization") version "2.0.0"
     application
 }
 
@@ -12,21 +12,21 @@ repositories {
 }
 
 dependencies {
-    implementation("io.ktor:ktor-client-core:2.3.10")
-    implementation("io.ktor:ktor-client-json:2.3.10")
-    implementation("io.ktor:ktor-client-serialization:2.3.10")
-    implementation("io.ktor:ktor-client-apache:2.3.10")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.10")
-    implementation("io.ktor:ktor-client-content-negotiation:2.3.10")
-    implementation("io.ktor:ktor-client-cio:2.3.10")
-    implementation("org.slf4j:slf4j-simple:2.0.13")
-    implementation("commons-codec:commons-codec:1.17.0")
-    implementation("org.apache.commons:commons-math3:3.6.1")
-    implementation("org.apache.commons:commons-text:1.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:2.0.0-RC2")
-    implementation("net.jthink:jaudiotagger:3.0.1")
+    implementation("io.ktor:ktor-client-core:+")
+    implementation("io.ktor:ktor-client-json:+")
+    implementation("io.ktor:ktor-client-serialization:+")
+    implementation("io.ktor:ktor-client-apache:+")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:+")
+    implementation("io.ktor:ktor-client-content-negotiation:+")
+    implementation("io.ktor:ktor-client-cio:+")
+    implementation("org.slf4j:slf4j-simple:+")
+    implementation("commons-codec:commons-codec:+")
+    implementation("org.apache.commons:commons-math3:+")
+    implementation("org.apache.commons:commons-text:+")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:+")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:+")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:+")
+    implementation("net.jthink:jaudiotagger:+")
 }
 
 tasks.test {
