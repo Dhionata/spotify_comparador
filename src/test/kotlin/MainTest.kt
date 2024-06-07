@@ -11,13 +11,10 @@ import spotify.contract.ISpotifySongsRequester
 import ui.IUserInput
 import ui.JOptionPaneUserInput
 import java.io.File
-import java.nio.file.Paths
 import kotlin.test.Test
 
 class MainTest {
     private val spotifyPlaylistLink = "https://open.spotify.com/playlist/02BUWqOkkAWvpq9PX80ipF?si=2813086dc6354ed3"
-    private val directoryPath = Paths.get(System.getProperty("user.home") + "\\Music").toString()
-
     private val userInput: IUserInput = JOptionPaneUserInput()
     private val songMatcher: ISongMatcher = SongMatcher()
     private val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester()
@@ -30,7 +27,7 @@ class MainTest {
             try {
                 runBlocking {
                     val songNamesFromSpotify = spotifySongsRequester.makeRequest(spotifyPlaylistLink)
-                    val fileTitles = songRoot.fileTitles(directoryPath)
+                    val fileTitles = songRoot.fileTitles()
 
                     val options = arrayOf(
                         "Levenshtein",
