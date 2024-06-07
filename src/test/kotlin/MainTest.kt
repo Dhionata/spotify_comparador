@@ -57,7 +57,7 @@ class MainTest {
                         File(
                             "${
                                 if (choice == 0) "Spotify" else "Root"
-                            }SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
+                            }SongsWithoutMatch$choice$methodName${songsWithoutMatch.hashCode()}.txt"
                         ).writeText(songsWithoutMatch.joinToString("\n"))
                     }
                 }

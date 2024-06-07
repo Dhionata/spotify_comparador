@@ -38,16 +38,16 @@ fun main() {
                 fileTitles to songNamesFromSpotify
             }
 
-            val songWithoutMatch = songMatcher.confirmMatches(
+            val songsWithoutMatch = songMatcher.confirmMatches(
                 songProcessor.processSongs(primaryList, secondaryList, function), choice
             )
 
-            if (songWithoutMatch.isNotEmpty()) {
+            if (songsWithoutMatch.isNotEmpty()) {
                 File(
                     "${
                         if (choice == 0) "Spotify" else "Root"
-                    }SongsWithoutMatch$methodName${songWithoutMatch.hashCode()}.txt"
-                ).writeText(songWithoutMatch.joinToString("\n"))
+                    }SongsWithoutMatch$choice$methodName${songsWithoutMatch.hashCode()}.txt"
+                ).writeText(songsWithoutMatch.joinToString("\n"))
             }
         }
     } catch (e: Exception) {
