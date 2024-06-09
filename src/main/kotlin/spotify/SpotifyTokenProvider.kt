@@ -32,7 +32,9 @@ class SpotifyTokenProvider(
 
         if (tokenResponse.status == HttpStatusCode.OK) {
             val tokenData = tokenResponse.body<SpotifyTokenResponse>()
-            credentialsRepository.saveCredentials(clientId, clientSecret)
+            if (credentialsRepository.getClientId() == null || credentialsRepository.getClientSecret() == null) {
+                credentialsRepository.saveCredentials(clientId, clientSecret)
+            }
             return tokenData.access_token
         } else {
             throw Exception("Failed to obtain access token: ${tokenResponse.status}")
