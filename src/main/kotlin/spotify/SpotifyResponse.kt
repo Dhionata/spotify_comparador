@@ -52,7 +52,7 @@ class SpotifyResponse(
                 append("Authorization", "Bearer $token")
             }
         }.also {
-            logger.info("HttpResponse: $it")
+            logger.info(it.toString())
         }
     }
 }
