@@ -27,9 +27,7 @@ class SpotifySongsRequester(
 
         val idFromJson = json["id"]?.jsonPrimitive?.content.toString()
         val totalTracksFromJson = json["tracks"]?.jsonObject?.get("total")?.jsonPrimitive?.intOrNull ?: 0
-        val numRequests = calculateNumRequests(totalTracksFromJson, limit).also {
-            logger.info("Número de requisições calculada: $it")
-        }
+        val numRequests = calculateNumRequests(totalTracksFromJson, limit)
 
         return getSongNames(idFromJson, numRequests, limit)
     }
