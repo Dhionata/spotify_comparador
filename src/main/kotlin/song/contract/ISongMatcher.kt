@@ -22,6 +22,6 @@ interface ISongMatcher {
      * @return A list of strings that have been confirmed as matches.
      */
     fun confirmMatches(
-        matches: List<Triple<String, String, Double>>, choice: Int, userInput: IUserInput = JOptionPaneUserInput()
-    ): List<String>
+        matches: Set<Triple<String, String, Double>>, choice: Int, userInput: IUserInput = JOptionPaneUserInput()
+    ): Set<String>
 }

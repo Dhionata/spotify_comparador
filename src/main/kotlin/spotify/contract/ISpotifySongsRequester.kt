@@ -6,7 +6,7 @@ interface ISpotifySongsRequester {
      *
      * @param url The URL for the request.
      * @param limit The limit for the request.
-     * @return List<String> The result of the request as a list of strings.
+     * @return Set<String> The result of the request as a list of strings.
      */
-    suspend fun makeRequest(url: String = "", limit: Int = 100): List<String>
+    suspend fun makeRequest(url: String = "", limit: Int = 100): Set<String>
 }

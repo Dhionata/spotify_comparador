@@ -1,50 +1,42 @@
 package song.contract
 
+/**
+ * Interface for processing songs.
+ */
 interface ISongProcessor {
 
     /**
-     * Processes a song.
+     * Processes a single song by comparing it to a set of other songs.
      *
-     * @param primaryElement The primary element to process.
-     * @param secondaryList The secondary list to process.
-     * @param distanceFunction The distance function to use in processing.
-     * @return A Triple containing the primary element, the secondary element, and the distance between them.
+     * @param primaryElement The primary song to be processed.
+     * @param secondaryList The set of secondary songs to compare against.
+     * @param distanceFunction The function to calculate the distance between two songs.
+     * @return A Triple containing the primary song, the best matching secondary song, and the distance between them.
      */
     fun processSong(
-        primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
+        primaryElement: String, secondaryList: Set<String>, distanceFunction: (String, String) -> Double
     ): Triple<String, String, Double>
 
     /**
-     * Processes multiple songs.
+     * Processes multiple songs by comparing each song in the primary list to the secondary list.
      *
-     * @param primaryList The primary list of songs to process.
-     * @param secondaryList The secondary list of songs to process.
-     * @param distanceFunction The distance function to use in processing.
-     * @return A list of Triple containing the primary element, the secondary element, and the distance between them
-     * for each song.
+     * @param primaryList The set of primary songs to be processed.
+     * @param secondaryList The set of secondary songs to compare against.
+     * @param distanceFunction The function to calculate the distance between two songs.
+     * @return A set of Triples, each containing a primary song, the best matching secondary song, and the distance
+     * between them.
      */
     suspend fun processSongs(
-        primaryList: List<String>,
-        secondaryList: List<String>,
+        primaryList: Set<String>,
+        secondaryList: Set<String>,
         distanceFunction: (String, String) -> Double,
-    ): List<Triple<String, String, Double>>
+    ): Set<Triple<String, String, Double>>
 
     /**
-     * Removes perfect pairs from two lists.
+     * Converts a song title to lowercase and removes accents.
      *
-     * @param primaryListMap The primary list of elements.
-     * @param secondaryListMap The secondary list of elements.
-     * @return A pair of lists, each containing the elements that are not perfect pairs.
-     */
-    fun removePerfectPairs(
-        primaryListMap: List<String>, secondaryListMap: List<String>
-    ): Pair<List<String>, List<String>>
-
-    /**
-     * Lowercase and remove accents.
-     *
-     * @param title the name of the song
-     * @return A String without accents and in lowercase
+     * @param title The name of the song.
+     * @return The processed song title, in lowercase and without accents.
      */
     fun lowerCaseAndAccents(title: String): String
 }

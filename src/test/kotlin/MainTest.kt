@@ -11,9 +11,11 @@ import spotify.contract.ISpotifySongsRequester
 import ui.IUserInput
 import ui.JOptionPaneUserInput
 import java.io.File
+import java.util.logging.Logger
 import kotlin.test.Test
 
 class MainTest {
+    private val logger = Logger.getLogger(this.javaClass.name)
     private val spotifyPlaylistLink = "https://open.spotify.com/playlist/02BUWqOkkAWvpq9PX80ipF?si=2813086dc6354ed3"
     private val userInput: IUserInput = JOptionPaneUserInput()
     private val songMatcher: ISongMatcher = SongMatcher()
@@ -54,10 +56,11 @@ class MainTest {
                     )
 
                     if (songsWithoutMatch.isNotEmpty()) {
+                        logger.info("Set das músicas já processadas\n$songsWithoutMatch")
                         File(
                             "${
                                 if (choice == 0) "Spotify" else "Root"
-                            }SongsWithoutMatch$choice$methodName${songsWithoutMatch.hashCode()}.txt"
+                            }SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
                         ).writeText(songsWithoutMatch.joinToString("\n"))
                     }
                 }

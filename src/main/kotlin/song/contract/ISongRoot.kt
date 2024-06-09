@@ -16,5 +16,5 @@ interface ISongRoot {
     fun fileTitles(
         directoryPath: String? = Paths.get(System.getProperty("user.home") + "\\Music").toString(),
         userInput: IUserInput = JOptionPaneUserInput()
-    ): List<String>
+    ): Set<String>
 }

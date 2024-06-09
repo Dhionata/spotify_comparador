@@ -9,16 +9,19 @@ import org.jaudiotagger.tag.FieldKey
 import song.contract.ISongRoot
 import ui.IUserInput
 import java.io.File
+import java.util.logging.Logger
 
 class SongRoot : ISongRoot {
+    private val logger = Logger.getLogger(this.javaClass.name)
 
-    override fun fileTitles(directoryPath: String?, userInput: IUserInput): List<String> = runBlocking {
+    override fun fileTitles(directoryPath: String?, userInput: IUserInput): Set<String> = runBlocking {
         val root = if (directoryPath != null) {
             File(directoryPath)
         } else {
             val fileChooser = userInput.fileChooser()
             File(fileChooser.selectedFile.absolutePath)
         }
+        logger.info("Root: $root")
 
         val files = root.walk().filter { file ->
             file.isFile && (file.extension == "flac" || file.extension == "mp3")
@@ -30,6 +33,6 @@ class SongRoot : ISongRoot {
                 val tag = audioFile.tag
                 tag.getFirst(FieldKey.TITLE)
             }
-        }.awaitAll().filter { it.isNotBlank() }
+        }.awaitAll().filter { it.isNotBlank() }.toSet()
     }
 }

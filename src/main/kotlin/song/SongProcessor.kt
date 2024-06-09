@@ -1,61 +1,67 @@
 package song
 
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import song.contract.ISongProcessor
 import java.text.Normalizer
+import java.util.Collections
+import java.util.logging.Logger
 
 class SongProcessor : ISongProcessor {
     /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
-    private val ALMOST_ZERO_FOR_COSINE_DISTANCE: Double = 2.220446049250313E-16
+    private val almostZeroForCosineDistance: Double = 2.220446049250313E-16
+    private val logger = Logger.getLogger(this.javaClass.name)
 
     override fun processSong(
-        primaryElement: String, secondaryList: List<String>, distanceFunction: (String, String) -> Double
+        primaryElement: String, secondaryList: Set<String>, distanceFunction: (String, String) -> Double
     ): Triple<String, String, Double> {
         val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
         for (secondaryElement in secondaryList) {
-            val distance = distanceFunction(primaryElement, secondaryElement)
+            val distance = distanceFunction(primaryElement, secondaryElement).also {
+                logger.info("Distância dos pares <$primaryElement,$secondaryElement>: $it")
+            }
             pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
-            if (distance <= ALMOST_ZERO_FOR_COSINE_DISTANCE) {
-                return pairWithDistances.last()
+            if (distance <= almostZeroForCosineDistance) {
+                return pairWithDistances.last().also {
+                    logger.info("Melhor par encontrado com distância $distance <= $almostZeroForCosineDistance")
+                }
             }
         }
         return if (pairWithDistances.distinctBy { it.third }.size > 1) {
-            pairWithDistances.minByOrNull { it.third }!!
+            pairWithDistances.minByOrNull { it.third }!!.also {
+                logger.info("Par com menor distância $it")
+            }
         } else {
-            Triple(primaryElement, "", Double.POSITIVE_INFINITY)
+            Triple(primaryElement, "", Double.POSITIVE_INFINITY).also {
+                logger.info(
+                    "Não foram encontrados pares satisfatórios para $primaryElement com ${
+                        distanceFunction.javaClass.name
+                    }"
+                )
+            }
         }
     }
 
     override suspend fun processSongs(
-        primaryList: List<String>,
-        secondaryList: List<String>,
+        primarySet: Set<String>,
+        secondarySet: Set<String>,
         distanceFunction: (String, String) -> Double,
-    ): List<Triple<String, String, Double>> = coroutineScope {
-        var primaryListMap = primaryList.map { lowerCaseAndAccents(it) }
-        var secondaryListMap = secondaryList.map { lowerCaseAndAccents(it) }
+    ): Set<Triple<String, String, Double>> {
+        val primarySetTransformed = primarySet.map { lowerCaseAndAccents(it) }.toSet()
+        val secondarySetTransformed = secondarySet.map { lowerCaseAndAccents(it) }.toSet()
 
-        val (filteredPrimaryListMap, filteredSecondaryListMap) = removePerfectPairs(primaryListMap, secondaryListMap)
+        val subtractedPrimarySet = primarySetTransformed.subtract(secondarySetTransformed)
+        val subtractedSecondarySet = secondarySetTransformed.subtract(primarySetTransformed)
 
-        filteredPrimaryListMap.map { primaryElement ->
-            async {
-                processSong(primaryElement, filteredSecondaryListMap, distanceFunction)
-            }
-        }.awaitAll().filter { it.third > ALMOST_ZERO_FOR_COSINE_DISTANCE }
-    }
+        val finalSet = Collections.synchronizedSet(mutableSetOf<Triple<String, String, Double>>())
 
-    override fun removePerfectPairs(
-        primaryListMap: List<String>, secondaryListMap: List<String>
-    ): Pair<List<String>, List<String>> {
-        val perfectPairs = primaryListMap.filter { primaryElement ->
-            secondaryListMap.any { secondaryElement ->
-                primaryElement.equals(secondaryElement, true)
+        subtractedPrimarySet.parallelStream().forEach { primaryElement ->
+            val bestPairDistance = processSong(primaryElement, subtractedSecondarySet, distanceFunction)
+            if (bestPairDistance.third > almostZeroForCosineDistance) {
+                finalSet.add(bestPairDistance).also { logger.info("Adicionado Tripla $it") }
             }
         }
 
-        return Pair(primaryListMap.filterNot { it in perfectPairs }, secondaryListMap.filterNot { it in perfectPairs })
+        return finalSet.toSet()
     }
 
     override fun lowerCaseAndAccents(input: String): String {

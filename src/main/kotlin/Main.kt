@@ -10,8 +10,11 @@ import spotify.contract.ISpotifySongsRequester
 import ui.IUserInput
 import ui.JOptionPaneUserInput
 import java.io.File
+import java.util.logging.Logger
 
 fun main() {
+    val logger = Logger.getGlobal()
+
     val userInput: IUserInput = JOptionPaneUserInput()
     val songMatcher: ISongMatcher = SongMatcher()
     val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester()
@@ -43,10 +46,11 @@ fun main() {
             )
 
             if (songsWithoutMatch.isNotEmpty()) {
+                logger.info("Set das músicas já processadas\n$songsWithoutMatch")
                 File(
                     "${
                         if (choice == 0) "Spotify" else "Root"
-                    }SongsWithoutMatch$choice$methodName${songsWithoutMatch.hashCode()}.txt"
+                    }SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
                 ).writeText(songsWithoutMatch.joinToString("\n"))
             }
         }

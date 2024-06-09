@@ -9,6 +9,7 @@ import spotify.contract.ISpotifyTokenProvider
 import spotify.contract.ISpotifyURIProvider
 import ui.IUserInput
 import ui.JOptionPaneUserInput
+import java.util.logging.Logger
 
 class SpotifyResponse(
     private val client: HttpClient = Spotify.client,
@@ -17,6 +18,7 @@ class SpotifyResponse(
     private val uriProvider: ISpotifyURIProvider = SpotifyURIProvider()
 ) : ISpotifyResponse {
     private lateinit var token: String
+    private val logger = Logger.getLogger(this.javaClass.name)
 
     override suspend fun firstHttpResponse(urlParameter: String): HttpResponse {
         var response: HttpResponse
@@ -49,6 +51,8 @@ class SpotifyResponse(
             headers {
                 append("Authorization", "Bearer $token")
             }
+        }.also {
+            logger.info("HttpResponse: $it")
         }
     }
 }
