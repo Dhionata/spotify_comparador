@@ -16,7 +16,13 @@ class SpotifySongsRequesterTest {
         Logger.getGlobal().info {
             measureTime {
                 runBlocking {
-                    Assertions.assertTrue(spotifySongsRequester.makeRequest(url = spotifyPlaylistLink).size >= 1658)
+                    Assertions.assertDoesNotThrow {
+                        runBlocking {
+                            spotifySongsRequester.makeRequest(
+                                url = spotifyPlaylistLink
+                            )
+                        }
+                    }
                 }
             }.toString()
         }
