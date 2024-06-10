@@ -47,10 +47,12 @@ class SongMatcher : ISongMatcher {
                         song1, song2, currentSongNumber, matches.size, distance, choice
                     ).also {
                         logger.info(
-                            if (it == 0) {
+                            if (it == 1) {
                                 "$song2 Não foi aceita como par de $song1"
-                            } else {
+                            } else if (it == 0) {
                                 "\"$song2 Foi aceita como par de $song1\""
+                            } else {
+                                "Programa encerrado em comparação de $song1 e $song2"
                             }
                         )
                     }
