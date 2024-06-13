@@ -25,8 +25,8 @@ dependencies {
     implementation("org.apache.commons:commons-text:+")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:+")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:+")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:+")
     implementation("net.jthink:jaudiotagger:+")
+    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5:+")
 }
 
 tasks.test {
