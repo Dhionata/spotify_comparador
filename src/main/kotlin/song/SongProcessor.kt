@@ -21,9 +21,9 @@ class SongProcessor : ISongProcessor {
             }
             pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
             if (distance <= almostZeroForCosineDistance) {
-                return pairWithDistances.last().also {
-                    logger.info("Melhor par encontrado com distância $distance <= $almostZeroForCosineDistance")
-                }
+                return pairWithDistances.last()
+                logger.info("Melhor par encontrado com distância $distance <= $almostZeroForCosineDistance")
+
             }
         }
         return if (pairWithDistances.distinctBy { it.third }.size > 1) {
@@ -31,13 +31,10 @@ class SongProcessor : ISongProcessor {
                 logger.info("Par com menor distância $it")
             }
         } else {
-            Triple(primaryElement, "", Double.POSITIVE_INFINITY).also {
-                logger.info(
-                    "Não foram encontrados pares satisfatórios para $primaryElement com ${
-                        distanceFunction.javaClass.name
-                    }"
-                )
-            }
+            logger.info(
+                "Não foram encontrados pares satisfatórios para $primaryElement com ${distanceFunction.javaClass.name}"
+            )
+            Triple(primaryElement, "", Double.POSITIVE_INFINITY)
         }
     }
 

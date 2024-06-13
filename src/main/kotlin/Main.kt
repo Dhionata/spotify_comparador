@@ -56,5 +56,6 @@ fun main() {
         }
     } catch (e: Exception) {
         userInput.error(e)
+        logger.info(e.toString())
     }
 }
