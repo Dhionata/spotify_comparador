@@ -1,8 +1,5 @@
 package distance
 
-import kotlin.collections.set
-import kotlin.text.isEmpty
-
 class DamerauLevenshteinDistance(
     private val deleteCost: Int = 1,
     private val insertCost: Int = 1,

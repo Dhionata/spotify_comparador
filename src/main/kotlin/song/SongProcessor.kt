@@ -2,7 +2,7 @@ package song
 
 import song.contract.ISongProcessor
 import java.text.Normalizer
-import java.util.Collections
+import java.util.*
 import java.util.logging.Logger
 
 class SongProcessor : ISongProcessor {

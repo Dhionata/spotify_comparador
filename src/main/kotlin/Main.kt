@@ -47,11 +47,7 @@ fun main() {
 
             if (songsWithoutMatch.isNotEmpty()) {
                 logger.info("Set das músicas já processadas\n$songsWithoutMatch")
-                File(
-                    "${
-                        if (choice == 0) "Spotify" else "Root"
-                    }SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
-                ).writeText(songsWithoutMatch.joinToString("\n"))
+                File("${if (choice == 0) "Spotify" else "Root"}SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt").writeText(songsWithoutMatch.joinToString("\n"))
             }
         }
     } catch (e: Exception) {
