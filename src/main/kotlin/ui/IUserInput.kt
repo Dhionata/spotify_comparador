@@ -1,6 +1,8 @@
 package ui
 
 import io.ktor.client.statement.*
+import java.io.File
+import java.nio.file.Paths
 import javax.swing.JFileChooser
 
 interface IUserInput {
@@ -72,9 +74,10 @@ interface IUserInput {
 
     /**
      * Displays a file chooser to the user.
+     * @param currentDirectory to select the current Directory of JFileChooser
      * @return The file chooser.
      */
-    fun fileChooser(): JFileChooser
+    fun fileChooser(currentDirectory: File? = Paths.get(System.getProperty("user.home") + "\\Music").toFile()): JFileChooser
 
     /**
      * Displays an error dialog to the user.

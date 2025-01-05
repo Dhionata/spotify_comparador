@@ -1,6 +1,7 @@
 package ui
 
 import io.ktor.client.statement.*
+import java.io.File
 import javax.swing.*
 import kotlin.system.exitProcess
 
@@ -31,14 +32,14 @@ class JOptionPaneUserInput : IUserInput {
         return result
     }
 
-    override fun getClientId() =
+    override fun getClientId(): String =
         getInput("Digite o Spotify Spotify ID\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/")
 
-    override fun getClientSecret() = getInput(
+    override fun getClientSecret(): String = getInput(
         "Digite o Spotify Spotify Secret\nSe necessário, crie uma conta em\nhttps://developer.spotify.com/"
     )
 
-    override fun getPlaylistUrl() = getInput("Insira a URL da playlist")
+    override fun getPlaylistUrl(): String = getInput("Insira a URL da playlist")
 
     override fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
@@ -134,11 +135,15 @@ class JOptionPaneUserInput : IUserInput {
         return result
     }
 
-    override fun fileChooser(): JFileChooser {
+    override fun fileChooser(currentDirectory: File?): JFileChooser {
         return JFileChooser().apply {
+            this.currentDirectory = currentDirectory
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
             val result = showOpenDialog(null)
-            handleCloseOption(result)
+
+            if (result != JFileChooser.APPROVE_OPTION) {
+                exitProcess(0)
+            }
         }
     }
 

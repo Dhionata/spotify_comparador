@@ -2,7 +2,6 @@ package song.contract
 
 import ui.IUserInput
 import ui.JOptionPaneUserInput
-import java.nio.file.Paths
 
 interface ISongRoot {
     /**
@@ -14,7 +13,7 @@ interface ISongRoot {
      * @return a list of file titles
      */
     fun fileTitles(
-        directoryPath: String? = Paths.get(System.getProperty("user.home") + "\\Music").toString(),
+        directoryPath: String? = null,
         userInput: IUserInput = JOptionPaneUserInput()
     ): Set<String>
 }
