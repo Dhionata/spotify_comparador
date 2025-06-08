@@ -10,7 +10,7 @@ import javax.swing.JOptionPane
 class SongMatcher : ISongMatcher {
 
     private val logger = Logger.getLogger(this.javaClass.name)
-    private val levenshtein = LevenshteinDistance()
+    private val levenshtein = LevenshteinDistance.getDefaultInstance()
     private val damerauLevenshtein = DamerauLevenshteinDistance()
     private val jaccard = JaccardDistance()
     private val cosine = CosineDistance()

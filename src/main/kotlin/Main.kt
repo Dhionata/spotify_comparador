@@ -24,7 +24,7 @@ fun main() {
     try {
         runBlocking {
             val songNamesFromSpotify = spotifySongsRequester.makeRequest()
-            val fileTitles = songRoot.fileTitles()
+            val fileTitles = songRoot.fileTitles(userInput = userInput)
 
             val options = arrayOf(
                 "Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine", "Longest Common Subsequence", "Jaro-Winkler"
@@ -42,7 +42,7 @@ fun main() {
             }
 
             val songsWithoutMatch = songMatcher.confirmMatches(
-                songProcessor.processSongs(primaryList, secondaryList, function), choice
+                songProcessor.processSongs(primaryList, secondaryList, function), choice, userInput
             )
 
             if (songsWithoutMatch.isNotEmpty()) {

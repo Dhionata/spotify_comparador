@@ -1,7 +1,6 @@
 package song.contract
 
 import ui.IUserInput
-import ui.JOptionPaneUserInput
 
 interface ISongRoot {
     /**
@@ -14,6 +13,6 @@ interface ISongRoot {
      */
     fun fileTitles(
         directoryPath: String? = null,
-        userInput: IUserInput = JOptionPaneUserInput()
+        userInput: IUserInput
     ): Set<String>
 }

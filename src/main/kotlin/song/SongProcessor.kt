@@ -11,18 +11,18 @@ class SongProcessor : ISongProcessor {
     private val logger = Logger.getLogger(this.javaClass.name)
 
     override fun processSong(
-        primaryElement: String, secondaryList: Set<String>, distanceFunction: (String, String) -> Double
+        primaryElement: String, secondarySet: Set<String>, distanceFunction: (String, String) -> Double
     ): Triple<String, String, Double> {
         val pairWithDistances = mutableSetOf<Triple<String, String, Double>>()
 
-        for (secondaryElement in secondaryList) {
+        for (secondaryElement in secondarySet) {
             val distance = distanceFunction(primaryElement, secondaryElement).also {
                 logger.info("Distância dos pares <$primaryElement,$secondaryElement>: $it")
             }
             pairWithDistances.add(Triple(primaryElement, secondaryElement, distance))
             if (distance <= almostZeroForCosineDistance) {
-                return pairWithDistances.last()
                 logger.info("Melhor par encontrado com distância $distance <= $almostZeroForCosineDistance")
+                return pairWithDistances.last()
 
             }
         }
@@ -61,8 +61,8 @@ class SongProcessor : ISongProcessor {
         return finalSet.toSet()
     }
 
-    override fun lowerCaseAndAccents(input: String): String {
-        return input.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
+    override fun lowerCaseAndAccents(title: String): String {
+        return title.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
             .let { Normalizer.normalize(it, Normalizer.Form.NFD) }
             .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
     }

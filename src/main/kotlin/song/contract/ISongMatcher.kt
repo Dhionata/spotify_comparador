@@ -1,7 +1,6 @@
 package song.contract
 
 import ui.IUserInput
-import ui.JOptionPaneUserInput
 
 interface ISongMatcher {
     /**
@@ -22,6 +21,6 @@ interface ISongMatcher {
      * @return A list of strings that have been confirmed as matches.
      */
     fun confirmMatches(
-        matches: Set<Triple<String, String, Double>>, choice: Int, userInput: IUserInput = JOptionPaneUserInput()
+        matches: Set<Triple<String, String, Double>>, choice: Int, userInput: IUserInput
     ): Set<String>
 }

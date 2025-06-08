@@ -29,7 +29,12 @@ class MainTest {
             try {
                 runBlocking {
                     val songNamesFromSpotify = spotifySongsRequester.makeRequest(spotifyPlaylistLink)
-                    val fileTitles = songRoot.fileTitles()
+
+                    logger.info {
+                        songNamesFromSpotify.joinToString("\n")
+                    }
+
+                    val fileTitles = songRoot.fileTitles(userInput = userInput)
 
                     val options = arrayOf(
                         "Levenshtein",
@@ -52,7 +57,7 @@ class MainTest {
                     }
 
                     val songsWithoutMatch = songMatcher.confirmMatches(
-                        songProcessor.processSongs(primaryList, secondaryList, function), choice
+                        songProcessor.processSongs(primaryList, secondaryList, function), choice, userInput
                     )
 
                     if (songsWithoutMatch.isNotEmpty()) {
