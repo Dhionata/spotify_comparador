@@ -1,6 +1,6 @@
 package song.contract
 
-import ui.IUserInput
+import ui.IFileChooser
 
 interface ISongRoot {
     /**
@@ -13,6 +13,6 @@ interface ISongRoot {
      */
     fun fileTitles(
         directoryPath: String? = null,
-        userInput: IUserInput
+        userFileChooser: IFileChooser
     ): Set<String>
 }

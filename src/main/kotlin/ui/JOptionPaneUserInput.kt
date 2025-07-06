@@ -5,7 +5,7 @@ import java.io.File
 import javax.swing.*
 import kotlin.system.exitProcess
 
-class JOptionPaneUserInput : IUserInput {
+class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNotifier, IFileChooser {
 
     /**
      * Initializes the look and feel of the UI to match the system's.

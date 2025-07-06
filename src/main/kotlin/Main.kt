@@ -1,13 +1,14 @@
+import data.PreferencesCredentialsRepository
+import distance.DamerauLevenshteinDistance
 import kotlinx.coroutines.runBlocking
+import org.apache.commons.text.similarity.*
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
-import song.contract.ISongMatcher
 import song.contract.ISongProcessor
 import song.contract.ISongRoot
 import spotify.SpotifySongsRequester
 import spotify.contract.ISpotifySongsRequester
-import ui.IUserInput
 import ui.JOptionPaneUserInput
 import java.io.File
 import java.util.logging.Logger
@@ -15,20 +16,29 @@ import java.util.logging.Logger
 fun main() {
     val logger = Logger.getGlobal()
 
-    val userInput: IUserInput = JOptionPaneUserInput()
-    val songMatcher: ISongMatcher = SongMatcher()
-    val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester()
+    val userInput = JOptionPaneUserInput()
+
+    val comparatorMethods = mapOf(
+        "Levenshtein" to { s1: String, s2: String -> LevenshteinDistance.getDefaultInstance().apply(s1, s2).toDouble() },
+        "Damerau-Levenshtein" to { s1: String, s2: String -> DamerauLevenshteinDistance().apply(s1, s2).toDouble() },
+        "Jaccard" to { s1: String, s2: String -> JaccardDistance().apply(s1, s2) },
+        "Cosine" to { s1: String, s2: String -> CosineDistance().apply(s1, s2) },
+        "Longest Common Subsequence" to { s1: String, s2: String -> LongestCommonSubsequenceDistance().apply(s1, s2).toDouble() },
+        "Jaro-Winkler" to { s1: String, s2: String -> JaroWinklerDistance().apply(s1, s2) }
+    )
+
+    val songMatcher = SongMatcher(comparatorMethods)
+    val credentialsRepository = PreferencesCredentialsRepository()
+    val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester(credentialsRepository = credentialsRepository)
     val songRoot: ISongRoot = SongRoot()
     val songProcessor: ISongProcessor = SongProcessor()
 
     try {
         runBlocking {
             val songNamesFromSpotify = spotifySongsRequester.makeRequest()
-            val fileTitles = songRoot.fileTitles(userInput = userInput)
+            val fileTitles = songRoot.fileTitles(userFileChooser = userInput)
 
-            val options = arrayOf(
-                "Levenshtein", "Damerau-Levenshtein", "Jaccard", "Cosine", "Longest Common Subsequence", "Jaro-Winkler"
-            )
+            val options = comparatorMethods.keys.toTypedArray()
             val method = userInput.optionsList(options)
             val function = songMatcher.choiceComparatorMethod(method)
             val methodName = options[method]

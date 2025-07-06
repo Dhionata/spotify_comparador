@@ -1,7 +1,6 @@
 package spotify
 
 import data.ICredentialsRepository
-import data.PreferencesCredentialsRepository
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -9,13 +8,13 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.util.*
 import spotify.contract.ISpotifyTokenProvider
-import ui.IUserInput
+import ui.IConfigurationProvider
 import ui.JOptionPaneUserInput
 import java.util.logging.Logger
 
 class SpotifyTokenProvider(
-    private val userInput: IUserInput = JOptionPaneUserInput(),
-    private val credentialsRepository: ICredentialsRepository = PreferencesCredentialsRepository(),
+    private val userInput: IConfigurationProvider = JOptionPaneUserInput(),
+    private val credentialsRepository: ICredentialsRepository,
     private val client: HttpClient = Spotify.client
 ) : ISpotifyTokenProvider {
     private val logger = Logger.getLogger(this.javaClass.name)

@@ -1,6 +1,6 @@
 package song.contract
 
-import ui.IUserInput
+import ui.IUserInteraction
 
 interface ISongMatcher {
     /**
@@ -17,10 +17,10 @@ interface ISongMatcher {
      *
      * @param matches The matches found.
      * @param choice The user's choice for the comparator method.
-     * @param userInput The user's input.
+     * @param userInteraction The user's input.
      * @return A list of strings that have been confirmed as matches.
      */
     fun confirmMatches(
-        matches: Set<Triple<String, String, Double>>, choice: Int, userInput: IUserInput
+        matches: Set<Triple<String, String, Double>>, choice: Int, userInteraction: IUserInteraction
     ): Set<String>
 }

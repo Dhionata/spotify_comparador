@@ -7,18 +7,18 @@ import kotlinx.coroutines.runBlocking
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import song.contract.ISongRoot
-import ui.IUserInput
+import ui.IFileChooser
 import java.io.File
 import java.util.logging.Logger
 
 class SongRoot : ISongRoot {
     private val logger = Logger.getLogger(this.javaClass.name)
 
-    override fun fileTitles(directoryPath: String?, userInput: IUserInput): Set<String> = runBlocking {
+    override fun fileTitles(directoryPath: String?, userFileChooser: IFileChooser): Set<String> = runBlocking {
         val root = if (directoryPath != null) {
             File(directoryPath)
         } else {
-            val fileChooser = userInput.fileChooser()
+            val fileChooser = userFileChooser.fileChooser()
             File(fileChooser.selectedFile.absolutePath)
         }
         logger.info("Root: $root")

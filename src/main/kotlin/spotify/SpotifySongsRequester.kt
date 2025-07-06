@@ -1,5 +1,6 @@
 package spotify
 
+import data.ICredentialsRepository
 import io.ktor.client.call.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -12,9 +13,10 @@ import spotify.contract.ISpotifyURIProvider
 import java.util.logging.Logger
 
 class SpotifySongsRequester(
-    private val spotifyResponse: ISpotifyResponse = SpotifyResponse(),
-    private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider()
+    private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider(),
+    private val credentialsRepository: ICredentialsRepository
 ) : ISpotifySongsRequester {
+    private val spotifyResponse: ISpotifyResponse = SpotifyResponse(credentialsRepository = credentialsRepository)
     private val logger = Logger.getLogger(this.javaClass.name)
 
     override suspend fun makeRequest(url: String, limit: Int): Set<String> {
