@@ -43,20 +43,9 @@ class MainTest {
                 runBlocking {
                     val songNamesFromSpotify = spotifySongsRequester.makeRequest(spotifyPlaylistLink)
 
-                    logger.info {
-                        songNamesFromSpotify.joinToString("\n")
-                    }
-
                     val fileTitles = songRoot.fileTitles(userFileChooser = userInput)
 
-                    val options = arrayOf(
-                        "Levenshtein",
-                        "Damerau-Levenshtein",
-                        "Jaccard",
-                        "Cosine",
-                        "Longest Common Subsequence",
-                        "Jaro-Winkler"
-                    )
+                    val options = comparatorMethods.keys.toTypedArray()
                     val method = userInput.optionsList(options)
                     val function = songMatcher.choiceComparatorMethod(method)
                     val methodName = options[method]
