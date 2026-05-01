@@ -9,14 +9,15 @@ import song.contract.ISongProcessor
 import song.contract.ISongRoot
 import spotify.SpotifySongsRequester
 import spotify.contract.ISpotifySongsRequester
-import ui.JOptionPaneUserInput
+import ui.WebUserInterface
 import java.io.File
 import java.util.logging.Logger
 
 fun main() {
     val logger = Logger.getGlobal()
 
-    val userInput = JOptionPaneUserInput()
+    // Using the new WebUserInterface as requested for a modern, visual interaction via browser.
+    val userInput = WebUserInterface()
 
     val comparatorMethods = mapOf(
         "Levenshtein" to { s1: String, s2: String -> LevenshteinDistance.getDefaultInstance().apply(s1, s2).toDouble() },
@@ -29,39 +30,63 @@ fun main() {
 
     val songMatcher = SongMatcher(comparatorMethods)
     val credentialsRepository = PreferencesCredentialsRepository()
-    val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester(credentialsRepository = credentialsRepository)
+    val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester(
+        credentialsRepository = credentialsRepository,
+        userInput = userInput,
+        userNotifier = userInput
+    )
     val songRoot: ISongRoot = SongRoot()
     val songProcessor: ISongProcessor = SongProcessor()
 
-    try {
-        runBlocking {
-            val songNamesFromSpotify = spotifySongsRequester.makeRequest()
-            val fileTitles = songRoot.fileTitles(userFileChooser = userInput)
+    while (true) {
+        try {
+            runBlocking {
+                val songNamesFromSpotify = spotifySongsRequester.makeRequest()
+                val fileTitles = songRoot.fileTitles(userFileChooser = userInput)
 
-            val options = comparatorMethods.keys.toTypedArray()
-            val method = userInput.optionsList(options)
-            val function = songMatcher.choiceComparatorMethod(method)
-            val methodName = options[method]
+                val options = comparatorMethods.keys.toTypedArray()
+                val method = userInput.optionsList(options)
+                val function = songMatcher.choiceComparatorMethod(method)
+                val methodName = options[method]
 
-            val choice = userInput.choice(arrayOf("Spotify", "Root"))
+                val choice = userInput.choice(arrayOf("Spotify", "Root"))
 
-            val (primaryList, secondaryList) = if (choice == 0) {
-                songNamesFromSpotify to fileTitles
-            } else {
-                fileTitles to songNamesFromSpotify
+                val (primaryList, secondaryList) = if (choice == 0) {
+                    songNamesFromSpotify to fileTitles
+                } else {
+                    fileTitles to songNamesFromSpotify
+                }
+
+                val songsWithoutMatch = songMatcher.confirmMatches(
+                    songProcessor.processSongs(primaryList, secondaryList, function), choice, userInput
+                )
+
+                var fileName: String? = null
+                if (songsWithoutMatch.isNotEmpty()) {
+                    fileName = "${if (choice == 0) "Spotify" else "Root"}SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt"
+                    logger.info("Set das músicas já processadas\n$songsWithoutMatch")
+                    File(fileName).writeText(songsWithoutMatch.joinToString("\n"))
+                }
+
+                val redo = userInput.finishProcess(fileName)
+                if (redo == 1) { // 1 means "Sair"
+                    userInput.stop()
+                    kotlin.system.exitProcess(0)
+                }
             }
-
-            val songsWithoutMatch = songMatcher.confirmMatches(
-                songProcessor.processSongs(primaryList, secondaryList, function), choice, userInput
-            )
-
-            if (songsWithoutMatch.isNotEmpty()) {
-                logger.info("Set das músicas já processadas\n$songsWithoutMatch")
-                File("${if (choice == 0) "Spotify" else "Root"}SongsWithoutMatch$methodName${songsWithoutMatch.hashCode()}.txt").writeText(songsWithoutMatch.joinToString("\n"))
+        } catch (e: Exception) {
+            userInput.error(e)
+            logger.info(e.toString())
+            // Ask to redo even on error, so it doesn't just hang
+            try {
+                val redo = userInput.finishProcess(null) // or just use optionsList to ask
+                if (redo == 1) {
+                    userInput.stop()
+                    kotlin.system.exitProcess(0)
+                }
+            } catch (ex: Exception) {
+                // Ignore if error during retry prompt
             }
         }
-    } catch (e: Exception) {
-        userInput.error(e)
-        logger.info(e.toString())
     }
 }

@@ -10,13 +10,12 @@ import spotify.contract.ISpotifyTokenProvider
 import spotify.contract.ISpotifyURIProvider
 import ui.IConfigurationProvider
 import ui.IUserNotifier
-import ui.JOptionPaneUserInput
 import java.util.logging.Logger
 
 class SpotifyResponse(
     private val client: HttpClient = Spotify.client,
-    private val userInput: IConfigurationProvider = JOptionPaneUserInput(),
-    private val userNotifier: IUserNotifier = JOptionPaneUserInput(),
+    private val userInput: IConfigurationProvider,
+    private val userNotifier: IUserNotifier,
     private val uriProvider: ISpotifyURIProvider = SpotifyURIProvider(),
     credentialsRepository: ICredentialsRepository
 ) : ISpotifyResponse {
@@ -41,10 +40,20 @@ class SpotifyResponse(
 
             if (response.status == HttpStatusCode.NotFound) {
                 userNotifier.playlistNotFound()
+                url = "" // Reset URL to ask again
             } else if (response.status != HttpStatusCode.OK) {
-                userNotifier.unexpectedFlow(response)
+                val action = userNotifier.unexpectedFlow(response)
+                if (action == 0) { // Try again
+                    url = "" // Reset URL
+                    // Force re-initialization of token on next loop
+                    token = spotifyTokenProvider.getAccessToken()
+                } else {
+                    // Stop or something else
+                    break
+                }
+            } else {
+                url = "" // Reset for next iteration (though it shouldn't loop again if OK)
             }
-            url = ""
         } while (response.status != HttpStatusCode.OK)
 
         return response

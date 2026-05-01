@@ -27,7 +27,7 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
             if (input == null) {
                 handleCloseOption(-1)
             }
-            result = input
+            result = input ?: ""
         } while (result.isBlank())
         return result
     }
@@ -40,6 +40,24 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
     )
 
     override fun getPlaylistUrl(): String = getInput("Insira a URL da playlist")
+
+    override fun getAuthMethod(): Int {
+        val options = arrayOf("Client Credentials (Automático)", "Manual Access Token")
+        val result = JOptionPane.showOptionDialog(
+            null,
+            "Como deseja autenticar?",
+            "Autenticação",
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.QUESTION_MESSAGE,
+            null,
+            options,
+            options[0]
+        )
+        handleCloseOption(result)
+        return result
+    }
+
+    override fun getManualAccessToken(): String = getInput("Digite o Access Token manualmente")
 
     override fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
@@ -124,27 +142,32 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
     }
 
     override fun unexpectedFlow(response: HttpResponse): Int {
-        val result = JOptionPane.showConfirmDialog(
+        val options = arrayOf("Tentar outro método de login", "Sair")
+        val result = JOptionPane.showOptionDialog(
             null,
-            response.toString(),
-            "Fluxo inesperado ao fazer a requisição",
+            "Erro ao processar: ${response.status}\nIsso geralmente ocorre por falta de permissão ou token expirado.\nDeseja tentar outro método de autenticação?",
+            "Falha na Autenticação",
+            JOptionPane.YES_NO_OPTION,
             JOptionPane.WARNING_MESSAGE,
-            JOptionPane.DEFAULT_OPTION
+            null,
+            options,
+            options[0]
         )
-        handleCloseOption(result)
+        handleCloseOption(if (result == -1) JOptionPane.CLOSED_OPTION else result)
         return result
     }
 
-    override fun fileChooser(currentDirectory: File?): JFileChooser {
-        return JFileChooser().apply {
+    override fun chooseDirectory(currentDirectory: File?): File? {
+        val chooser = JFileChooser().apply {
             this.currentDirectory = currentDirectory
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-            val result = showOpenDialog(null)
-
-            if (result != JFileChooser.APPROVE_OPTION) {
-                exitProcess(0)
-            }
         }
+        val result = chooser.showOpenDialog(null)
+
+        if (result != JFileChooser.APPROVE_OPTION) {
+            exitProcess(0)
+        }
+        return chooser.selectedFile
     }
 
     override fun error(e: Exception) {

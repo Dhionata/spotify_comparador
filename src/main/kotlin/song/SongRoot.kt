@@ -10,6 +10,7 @@ import song.contract.ISongRoot
 import ui.IFileChooser
 import java.io.File
 import java.util.logging.Logger
+import kotlin.system.exitProcess
 
 class SongRoot : ISongRoot {
     private val logger = Logger.getLogger(this.javaClass.name)
@@ -18,8 +19,8 @@ class SongRoot : ISongRoot {
         val root = if (directoryPath != null) {
             File(directoryPath)
         } else {
-            val fileChooser = userFileChooser.fileChooser()
-            File(fileChooser.selectedFile.absolutePath)
+            val selectedDirectory = userFileChooser.chooseDirectory() ?: exitProcess(0)
+            selectedDirectory
         }
         logger.info("Root: $root")
 

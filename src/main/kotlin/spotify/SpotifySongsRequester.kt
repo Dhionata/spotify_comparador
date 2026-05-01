@@ -10,13 +10,21 @@ import kotlinx.serialization.json.*
 import spotify.contract.ISpotifyResponse
 import spotify.contract.ISpotifySongsRequester
 import spotify.contract.ISpotifyURIProvider
+import ui.IConfigurationProvider
+import ui.IUserNotifier
 import java.util.logging.Logger
 
 class SpotifySongsRequester(
     private val spotifyURIProvider: ISpotifyURIProvider = SpotifyURIProvider(),
-    private val credentialsRepository: ICredentialsRepository
+    private val credentialsRepository: ICredentialsRepository,
+    private val userInput: IConfigurationProvider,
+    private val userNotifier: IUserNotifier
 ) : ISpotifySongsRequester {
-    private val spotifyResponse: ISpotifyResponse = SpotifyResponse(credentialsRepository = credentialsRepository)
+    private val spotifyResponse: ISpotifyResponse = SpotifyResponse(
+        credentialsRepository = credentialsRepository,
+        userInput = userInput,
+        userNotifier = userNotifier
+    )
     private val logger = Logger.getLogger(this.javaClass.name)
 
     override suspend fun makeRequest(url: String, limit: Int): Set<String> {
