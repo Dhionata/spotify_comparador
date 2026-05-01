@@ -7,10 +7,6 @@ plugins {
 group = "br.com.dhionata"
 version = "1.0.2"
 
-repositories {
-    mavenCentral()
-}
-
 dependencies {
     implementation("io.ktor:ktor-client-core:+")
     implementation("io.ktor:ktor-client-json:+")
@@ -19,6 +15,14 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json:+")
     implementation("io.ktor:ktor-client-content-negotiation:+")
     implementation("io.ktor:ktor-client-cio:+")
+
+    // Ktor Server dependencies
+    implementation("io.ktor:ktor-server-core:+")
+    implementation("io.ktor:ktor-server-netty:+")
+    implementation("io.ktor:ktor-server-content-negotiation:+")
+    implementation("io.ktor:ktor-server-websockets:+") // Adicionado WebSockets
+    implementation("io.ktor:ktor-server-cors:+")
+
     implementation("org.slf4j:slf4j-simple:+")
     implementation("commons-codec:commons-codec:+")
     implementation("org.apache.commons:commons-math3:+")
