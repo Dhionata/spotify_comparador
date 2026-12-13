@@ -1,6 +1,6 @@
 package ui
 
-import io.ktor.client.statement.*
+import io.ktor.client.statement.HttpResponse
 
 /**
  * Notifies the user about events, such as errors or application status.

@@ -1,46 +1,48 @@
 package song
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import song.contract.ISongProcessor
 import java.text.Normalizer
+import java.util.Collections
 import java.util.logging.Logger
 
 class SongProcessor : ISongProcessor {
-    /*ALMOST ZERO is the value, in my tests, that the cosine distance gives in some equal words.*/
+    /* ALMOST ZERO is the value that the cosine distance can produce for identical strings due to floating-point math. */
     private val almostZeroForCosineDistance: Double = 2.220446049250313E-16
     private val logger = Logger.getLogger(this.javaClass.name)
 
     override fun processSong(
-        primaryElement: String, secondarySet: Set<String>, distanceFunction: (String, String) -> Double
+        primaryElement: String,
+        secondarySet: Set<String>,
+        distanceFunction: (String, String) -> Double
     ): Triple<String, String, Double> {
-        var minDistance = Double.POSITIVE_INFINITY
-        var bestMatch = ""
+        if (secondarySet.isEmpty()) {
+            return Triple(primaryElement, "", Double.POSITIVE_INFINITY)
+        }
+
+        var bestElement = ""
+        var bestDistance = Double.POSITIVE_INFINITY
+        var firstDistance = Double.NaN
+        var hasDistinctDistances = false
 
         for (secondaryElement in secondarySet) {
-            val distance = distanceFunction(primaryElement, secondaryElement).also {
-                logger.info("Distância dos pares <$primaryElement,$secondaryElement>: $it")
-            }
+            val distance = distanceFunction(primaryElement, secondaryElement)
             if (distance <= almostZeroForCosineDistance) {
-                logger.info("Melhor par encontrado com distância $distance <= $almostZeroForCosineDistance")
                 return Triple(primaryElement, secondaryElement, distance)
             }
-            if (distance < minDistance) {
-                minDistance = distance
-                bestMatch = secondaryElement
+            if (firstDistance.isNaN()) {
+                firstDistance = distance
+            } else if (distance != firstDistance) {
+                hasDistinctDistances = true
+            }
+            if (distance < bestDistance) {
+                bestDistance = distance
+                bestElement = secondaryElement
             }
         }
-        
-        return if (minDistance != Double.POSITIVE_INFINITY) {
-            val bestPair = Triple(primaryElement, bestMatch, minDistance)
-            logger.info("Par com menor distância $bestPair")
-            bestPair
+
+        return if (hasDistinctDistances) {
+            Triple(primaryElement, bestElement, bestDistance)
         } else {
-            logger.info(
-                "Não foram encontrados pares satisfatórios para $primaryElement com ${distanceFunction.javaClass.name}"
-            )
             Triple(primaryElement, "", Double.POSITIVE_INFINITY)
         }
     }
@@ -49,31 +51,40 @@ class SongProcessor : ISongProcessor {
         primarySet: Set<String>,
         secondarySet: Set<String>,
         distanceFunction: (String, String) -> Double,
-    ): Set<Triple<String, String, Double>> = coroutineScope {
-        val primarySetTransformed = primarySet.map { lowerCaseAndAccents(it) }.toSet()
-        val secondarySetTransformed = secondarySet.map { lowerCaseAndAccents(it) }.toSet()
+    ): Set<Triple<String, String, Double>> {
+        val primarySetTransformed = primarySet.mapTo(HashSet(primarySet.size)) { lowerCaseAndAccents(it) }
+        val secondarySetTransformed = secondarySet.mapTo(HashSet(secondarySet.size)) { lowerCaseAndAccents(it) }
 
         val subtractedPrimarySet = primarySetTransformed.subtract(secondarySetTransformed)
         val subtractedSecondarySet = secondarySetTransformed.subtract(primarySetTransformed)
 
-        val deferredResults = subtractedPrimarySet.map { primaryElement ->
-            async(Dispatchers.Default) {
-                val bestPairDistance = processSong(primaryElement, subtractedSecondarySet, distanceFunction)
-                if (bestPairDistance.third > almostZeroForCosineDistance) {
-                    logger.info("Adicionado Tripla $bestPairDistance")
-                    bestPairDistance
-                } else {
-                    null
-                }
+        logger.info(
+            "Processando ${subtractedPrimarySet.size} músicas contra ${subtractedSecondarySet.size} candidatas " +
+                "(descartados ${primarySetTransformed.size - subtractedPrimarySet.size} matches exatos)."
+        )
+
+        val finalSet = Collections.synchronizedSet(HashSet<Triple<String, String, Double>>())
+
+        subtractedPrimarySet.parallelStream().forEach { primaryElement ->
+            val bestPairDistance = processSong(primaryElement, subtractedSecondarySet, distanceFunction)
+            if (bestPairDistance.third > almostZeroForCosineDistance) {
+                finalSet.add(bestPairDistance)
             }
         }
 
-        deferredResults.awaitAll().filterNotNull().toSet()
+        return finalSet.toSet()
     }
 
     override fun lowerCaseAndAccents(title: String): String {
-        return title.lowercase().replace(Regex("\\(.*?\\)| - .*"), "").trim()
-            .let { Normalizer.normalize(it, Normalizer.Form.NFD) }
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
+        val cleaned = title.lowercase()
+            .replace(PARENTHESES_OR_DASH_REGEX, "")
+            .trim()
+        return Normalizer.normalize(cleaned, Normalizer.Form.NFD)
+            .replace(DIACRITICS_REGEX, "")
+    }
+
+    companion object {
+        private val PARENTHESES_OR_DASH_REGEX = Regex("\\(.*?\\)| - .*")
+        private val DIACRITICS_REGEX = Regex("\\p{InCombiningDiacriticalMarks}+")
     }
 }

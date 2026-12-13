@@ -32,11 +32,7 @@ class MainTest {
 
     private val songMatcher: ISongMatcher = SongMatcher(comparatorMethods)
     private val credentialsRepository = PreferencesCredentialsRepository()
-    private val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester(
-        credentialsRepository = credentialsRepository,
-        userInput = userInput,
-        userNotifier = userInput
-    )
+    private val spotifySongsRequester: ISpotifySongsRequester = SpotifySongsRequester(credentialsRepository = credentialsRepository)
     private val songRoot: ISongRoot = SongRoot()
     private val songProcessor: ISongProcessor = SongProcessor()
 

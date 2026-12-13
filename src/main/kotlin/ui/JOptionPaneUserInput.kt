@@ -1,11 +1,22 @@
 package ui
 
 import io.ktor.client.statement.*
+import spotify.csv.CsvPlaylistSongsProvider
+import ui.system.DefaultBrowserLauncher
+import ui.system.IBrowserLauncher
+import java.awt.Color
+import java.awt.Cursor
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.io.File
+import java.nio.file.Paths
 import javax.swing.*
+import javax.swing.filechooser.FileNameExtensionFilter
 import kotlin.system.exitProcess
 
-class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNotifier, IFileChooser {
+class JOptionPaneUserInput(
+    private val browserLauncher: IBrowserLauncher = DefaultBrowserLauncher()
+) : IConfigurationProvider, IUserInteraction, IUserNotifier, IFileChooser {
 
     /**
      * Initializes the look and feel of the UI to match the system's.
@@ -27,7 +38,7 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
             if (input == null) {
                 handleCloseOption(-1)
             }
-            result = input ?: ""
+            result = input
         } while (result.isBlank())
         return result
     }
@@ -41,12 +52,35 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
 
     override fun getPlaylistUrl(): String = getInput("Insira a URL da playlist")
 
-    override fun getAuthMethod(): Int {
-        val options = arrayOf("Client Credentials (Automático)", "Manual Access Token")
+    /**
+     * Allows selecting between CSV file (free alternative) and Spotify API,
+     * including a clickable link to Exportify.
+     * @return 0 for CSV, 1 for Spotify API.
+     */
+    fun choosePlaylistSource(): Int {
+        val panel = JPanel().apply {
+            layout = BoxLayout(this, BoxLayout.Y_AXIS)
+            add(JLabel("Como deseja carregar as músicas do Spotify?"))
+            add(Box.createVerticalStrut(8))
+            add(JLabel("<html>Dica: gere o arquivo CSV gratuitamente (conta Free) em:</html>"))
+            val link = JLabel("<html><a href=''>${CsvPlaylistSongsProvider.EXPORTIFY_URL}</a></html>").apply {
+                foreground = Color(0x1D, 0xB9, 0x54)
+                cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+                addMouseListener(object : MouseAdapter() {
+                    override fun mouseClicked(e: MouseEvent?) {
+                        browserLauncher.openUrl(CsvPlaylistSongsProvider.EXPORTIFY_URL)
+                    }
+                })
+            }
+            add(link)
+            add(Box.createVerticalStrut(8))
+        }
+
+        val options = arrayOf("Arquivo CSV (Recomendado)", "Spotify API (Premium)")
         val result = JOptionPane.showOptionDialog(
             null,
-            "Como deseja autenticar?",
-            "Autenticação",
+            panel,
+            "Fonte da Playlist",
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.QUESTION_MESSAGE,
             null,
@@ -57,7 +91,23 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
         return result
     }
 
-    override fun getManualAccessToken(): String = getInput("Digite o Access Token manualmente")
+    /**
+     * Opens a Swing file chooser filtered to .csv files.
+     */
+    fun chooseCsvFile(): File {
+        val downloadsDir = Paths.get(System.getProperty("user.home"), "Downloads").toFile()
+        val chooser = JFileChooser().apply {
+            if (downloadsDir.exists()) currentDirectory = downloadsDir
+            dialogTitle = "Selecione o arquivo CSV da playlist (Exportify)"
+            fileSelectionMode = JFileChooser.FILES_ONLY
+            fileFilter = FileNameExtensionFilter("Arquivos CSV (*.csv)", "csv")
+        }
+        val result = chooser.showOpenDialog(null)
+        if (result != JFileChooser.APPROVE_OPTION || chooser.selectedFile == null) {
+            exitProcess(0)
+        }
+        return chooser.selectedFile
+    }
 
     override fun confirmDialog(
         song1: String, song2: String, currentSongNumber: Int, totalSongs: Int, distance: Double, choice: Int
@@ -142,32 +192,27 @@ class JOptionPaneUserInput : IConfigurationProvider, IUserInteraction, IUserNoti
     }
 
     override fun unexpectedFlow(response: HttpResponse): Int {
-        val options = arrayOf("Tentar outro método de login", "Sair")
-        val result = JOptionPane.showOptionDialog(
+        val result = JOptionPane.showConfirmDialog(
             null,
-            "Erro ao processar: ${response.status}\nIsso geralmente ocorre por falta de permissão ou token expirado.\nDeseja tentar outro método de autenticação?",
-            "Falha na Autenticação",
-            JOptionPane.YES_NO_OPTION,
+            response.toString(),
+            "Fluxo inesperado ao fazer a requisição",
             JOptionPane.WARNING_MESSAGE,
-            null,
-            options,
-            options[0]
+            JOptionPane.DEFAULT_OPTION
         )
-        handleCloseOption(if (result == -1) JOptionPane.CLOSED_OPTION else result)
+        handleCloseOption(result)
         return result
     }
 
-    override fun chooseDirectory(currentDirectory: File?): File? {
-        val chooser = JFileChooser().apply {
+    override fun fileChooser(currentDirectory: File?): JFileChooser {
+        return JFileChooser().apply {
             this.currentDirectory = currentDirectory
             fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-        }
-        val result = chooser.showOpenDialog(null)
+            val result = showOpenDialog(null)
 
-        if (result != JFileChooser.APPROVE_OPTION) {
-            exitProcess(0)
+            if (result != JFileChooser.APPROVE_OPTION) {
+                exitProcess(0)
+            }
         }
-        return chooser.selectedFile
     }
 
     override fun error(e: Exception) {

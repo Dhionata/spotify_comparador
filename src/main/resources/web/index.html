@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="amoled">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Comparador</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-dot" aria-hidden="true"></span>
+                <div>
+                    <h1>Spotify Comparador</h1>
+                    <p class="subtitle">Compare playlists do Spotify com sua biblioteca local</p>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <div class="theme-switcher" role="group" aria-label="Tema da interface">
+                    <button type="button" class="theme-btn" data-theme-choice="light">Claro</button>
+                    <button type="button" class="theme-btn" data-theme-choice="amoled">AMOLED</button>
+                    <button type="button" class="theme-btn" id="adaptiveThemeBtn" data-theme-choice="adaptive">
+                        <span class="accent-swatch" id="adaptiveSwatch" aria-hidden="true"></span>
+                        <span id="adaptiveLabel">Adaptativo</span>
+                    </button>
+                </div>
+                <button type="button" class="btn-ghost btn-sm" id="shutdownBtn" title="Encerrar servidor local">
+                    Encerrar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+        <!-- Setup Form View -->
+        <section id="setupView" class="stack">
+            <!-- Step 1: Spotify Source -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="step-badge">1</span>
+                    <div>
+                        <h2>Lista do Spotify</h2>
+                        <p class="muted">Escolha importar via arquivo CSV (conta Free) ou conectar à API do Spotify.</p>
+                    </div>
+                </div>
+
+                <div class="segmented-control" role="tablist" aria-label="Fonte das músicas do Spotify">
+                    <button type="button" class="segment active" data-source="csv" role="tab" aria-selected="true">
+                        Arquivo CSV (Recomendado)
+                    </button>
+                    <button type="button" class="segment" data-source="api" role="tab" aria-selected="false">
+                        Spotify API (Requer Premium)
+                    </button>
+                </div>
+
+                <!-- CSV Mode -->
+                <div id="csvSourcePanel" class="source-panel">
+                    <div class="info-banner">
+                        <span>Não tem o arquivo CSV da sua playlist?</span>
+                        <a id="exportifyLink" href="https://exportify.app" target="_blank" rel="noopener noreferrer" class="accent-link">
+                            Abrir Exportify para gerar CSV &nearr;
+                        </a>
+                    </div>
+
+                    <div id="csvDropzone" class="dropzone" tabindex="0" role="button" aria-label="Selecionar ou arrastar arquivo CSV">
+                        <input type="file" id="csvFileInput" accept=".csv,text/csv" class="sr-only">
+                        <div class="dropzone-icon" aria-hidden="true">&#128196;</div>
+                        <p class="dropzone-title">Clique para escolher ou arraste o arquivo <strong>.csv</strong> aqui</p>
+                        <p class="dropzone-hint">Compatível com arquivos exportados do Exportify (coluna "Track Name")</p>
+                    </div>
+
+                    <div id="csvStatus" class="status-box hidden"></div>
+                </div>
+
+                <!-- API Mode -->
+                <div id="apiSourcePanel" class="source-panel hidden">
+                    <div class="info-banner warning-banner">
+                        <span>A Spotify Web API exige conta Premium no app Developer. Se você usa conta Free, utilize a aba <strong>Arquivo CSV</strong>.</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="playlistUrlInput">URL da Playlist do Spotify</label>
+                        <input type="url" id="playlistUrlInput" placeholder="https://open.spotify.com/playlist/...">
+                        <span class="field-hint" id="playlistUrlHint"></span>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="clientIdInput">Client ID</label>
+                            <input type="text" id="clientIdInput" placeholder="Spotify Client ID">
+                        </div>
+                        <div class="field">
+                            <label for="clientSecretInput">Client Secret</label>
+                            <input type="password" id="clientSecretInput" placeholder="Spotify Client Secret">
+                        </div>
+                    </div>
+                    <p id="savedCredsHint" class="field-hint hidden">
+                        Credenciais já salvas localmente. Preencha acima apenas se desejar substituí-las.
+                    </p>
+                </div>
+            </article>
+
+            <!-- Step 2: Local Music Folder -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="step-badge">2</span>
+                    <div>
+                        <h2>Pasta Local de Músicas</h2>
+                        <p class="muted">Selecione o diretório com seus arquivos <code>.mp3</code> ou <code>.flac</code>.</p>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <input type="text" id="directoryInput" placeholder="Ex: C:\Users\seu_usuario\Music">
+                    <button type="button" class="btn-outline" id="pickDirectoryBtn">Escolher pasta</button>
+                    <button type="button" class="btn-ghost" id="validateDirBtn">Validar</button>
+                </div>
+                <div id="directoryStatus" class="status-box hidden"></div>
+            </article>
+
+            <!-- Step 3: Comparison Options -->
+            <article class="card">
+                <div class="card-header">
+                    <span class="step-badge">3</span>
+                    <div>
+                        <h2>Opções de Comparação</h2>
+                        <p class="muted">Defina o algoritmo de similaridade, a direção e o modo de revisão.</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="methodSelect">Algoritmo de similaridade</label>
+                        <select id="methodSelect"></select>
+                        <span class="field-hint" id="methodDescription"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="baseListSelect">Lista base de comparação</label>
+                        <select id="baseListSelect">
+                            <option value="Spotify">Spotify &rarr; Local (músicas do Spotify que faltam na pasta)</option>
+                            <option value="Root">Local &rarr; Spotify (músicas da pasta que faltam no Spotify)</option>
+                        </select>
+                        <span class="field-hint">Define qual lista será usada como referência principal.</span>
+                    </div>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="reviewManuallyCheckbox" checked>
+                    <span>Revisar pares aproximados um por um antes de salvar o resultado final</span>
+                </label>
+
+                <div class="actions-footer">
+                    <span id="formValidationHint" class="field-hint"></span>
+                    <button type="button" class="btn-primary" id="compareBtn" disabled>
+                        Comparar Músicas
+                    </button>
+                </div>
+            </article>
+        </section>
+
+        <!-- Loading View -->
+        <section id="loadingView" class="card center-card hidden">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2 id="loadingTitle">Processando comparação...</h2>
+            <p class="muted" id="loadingSubtitle">Lendo arquivos locais e calculando similaridades.</p>
+        </section>
+
+        <!-- Manual Review View -->
+        <section id="reviewView" class="card hidden">
+            <div class="review-header">
+                <div>
+                    <h2>Confirmar Correspondência</h2>
+                    <p class="muted">Os dois títulos abaixo representam a mesma música?</p>
+                </div>
+                <span class="counter-pill" id="reviewCounter">1 / 1</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" id="reviewProgressFill"></div>
+            </div>
+
+            <div class="compare-grid">
+                <div class="compare-item">
+                    <div>
+                        <span class="compare-label" id="primaryLabel">Spotify</span>
+                        <p class="compare-title" id="reviewPrimarySong"></p>
+                    </div>
+                    <div class="compare-item-actions">
+                        <a id="primarySpotifyLink" class="btn-outline btn-sm compare-action-btn hidden" target="_blank" rel="noopener noreferrer">
+                            Abrir no Spotify &nearr;
+                        </a>
+                        <button type="button" id="primaryLocalBtn" class="btn-outline btn-sm compare-action-btn hidden">
+                            &#9654; Tocar no player padrão
+                        </button>
+                    </div>
+                </div>
+                <div class="compare-item">
+                    <div>
+                        <span class="compare-label" id="secondaryLabel">Pasta Local</span>
+                        <p class="compare-title" id="reviewSecondarySong"></p>
+                    </div>
+                    <div class="compare-item-actions">
+                        <a id="secondarySpotifyLink" class="btn-outline btn-sm compare-action-btn hidden" target="_blank" rel="noopener noreferrer">
+                            Abrir no Spotify &nearr;
+                        </a>
+                        <button type="button" id="secondaryLocalBtn" class="btn-outline btn-sm compare-action-btn hidden">
+                            &#9654; Tocar no player padrão
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="distance-row">
+                <span class="metric-pill">Distância: <strong id="reviewDistance">0.00</strong></span>
+                <span class="muted small">Atalhos: <kbd>S</kbd> Sim &middot; <kbd>N</kbd> Não</span>
+            </div>
+
+            <div class="review-actions">
+                <button type="button" class="btn-primary" id="acceptMatchBtn">Sim, mesma música (S)</button>
+                <button type="button" class="btn-danger-outline" id="rejectMatchBtn">Não, diferentes (N)</button>
+            </div>
+
+            <div class="review-secondary-actions">
+                <button type="button" class="btn-ghost btn-sm" id="skipReviewBtn">
+                    Pular revisão e salvar todos os restantes sem match
+                </button>
+            </div>
+        </section>
+
+        <!-- Results View -->
+        <section id="resultsView" class="card hidden">
+            <div class="results-header">
+                <div>
+                    <h2>Resultado da Comparação</h2>
+                    <p class="muted" id="resultsSummaryText"></p>
+                </div>
+                <button type="button" class="btn-outline" id="newComparisonBtn">Nova comparação</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Spotify</span>
+                    <strong class="stat-value" id="statSpotify">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Pasta Local</span>
+                    <strong class="stat-value" id="statLocal">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Matches Exatos</span>
+                    <strong class="stat-value accent-text" id="statExact">0</strong>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Sem Correspondência</span>
+                    <strong class="stat-value" id="statUnmatched">0</strong>
+                </div>
+            </div>
+
+            <div id="savedFileBanner" class="status-box status-ok hidden"></div>
+
+            <div id="unmatchedSection" class="unmatched-section">
+                <div class="unmatched-toolbar">
+                    <input type="search" id="searchUnmatchedInput" placeholder="Filtrar músicas sem correspondência...">
+                    <button type="button" class="btn-primary btn-sm" id="downloadTxtBtn">Baixar .txt</button>
+                </div>
+                <ul id="unmatchedList" class="song-list"></ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@ package ui
 import io.ktor.client.statement.*
 import java.io.File
 import java.util.Scanner
+import javax.swing.JFileChooser
 
 /**
  * A console-based implementation of the user interface interfaces.
@@ -31,14 +32,14 @@ class ConsoleUserInterface : IConfigurationProvider, IUserInteraction, IUserNoti
         return readNonEmptyString()
     }
 
-    override fun getAuthMethod(): Int {
+    fun getAuthMethod(): Int {
         println("Escolha o método de autenticação:")
         println("0: Client Credentials (Automático)")
         println("1: Manual Access Token")
         return readIntInRange(0, 1)
     }
 
-    override fun getManualAccessToken(): String {
+    fun getManualAccessToken(): String {
         println("Digite o Access Token manualmente:")
         return readNonEmptyString()
     }
@@ -135,7 +136,12 @@ class ConsoleUserInterface : IConfigurationProvider, IUserInteraction, IUserNoti
 
     // IFileChooser Implementation
 
-    override fun chooseDirectory(currentDirectory: File?): File? {
+    override fun fileChooser(currentDirectory: File?): JFileChooser {
+        val dir = chooseDirectory(currentDirectory)
+        return JFileChooser().apply { selectedFile = dir }
+    }
+
+    fun chooseDirectory(currentDirectory: File?): File? {
         println("Please enter the directory path to scan for music files:")
         while (true) {
             val path = scanner.nextLine().trim()
