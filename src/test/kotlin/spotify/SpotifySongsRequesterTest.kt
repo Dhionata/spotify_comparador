@@ -4,8 +4,10 @@ import data.PreferencesCredentialsRepository
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.RepeatedTest
+import org.junit.jupiter.api.Tag
 import spotify.contract.ISpotifySongsRequester
 
+@Tag("manual")
 class SpotifySongsRequesterTest {
 
     private val credentialsRepository = PreferencesCredentialsRepository()

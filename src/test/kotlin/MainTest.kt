@@ -3,6 +3,7 @@ import distance.DamerauLevenshteinDistance
 import kotlinx.coroutines.runBlocking
 import org.apache.commons.text.similarity.*
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Tag
 import song.SongMatcher
 import song.SongProcessor
 import song.SongRoot
@@ -16,6 +17,7 @@ import java.io.File
 import java.util.logging.Logger
 import kotlin.test.Test
 
+@Tag("manual")
 class MainTest {
     private val logger = Logger.getLogger(this.javaClass.name)
     private val spotifyPlaylistLink = "https://open.spotify.com/playlist/02BUWqOkkAWvpq9PX80ipF?si=2813086dc6354ed3"

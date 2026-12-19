@@ -43,3 +43,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Temporary / CI ###
+__pycache__/
+*.py[cod]
+new_version.txt
+changelog.txt
+previous_release/
