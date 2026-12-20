@@ -14,6 +14,7 @@ import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -112,6 +113,22 @@ class WebApplicationServer(
             }
             get("/app.js") {
                 call.respondText(loadResource("web/app.js"), ContentType.Application.JavaScript)
+            }
+            get("/favicon.svg") {
+                val bytes = ui.AppWindowIconLoader.loadFaviconSvgBytes()
+                if (bytes != null) {
+                    call.respondBytes(bytes, ContentType.Image.SVG)
+                } else {
+                    call.respond(HttpStatusCode.NotFound)
+                }
+            }
+            get("/favicon.ico") {
+                val bytes = ui.AppWindowIconLoader.loadFaviconIcoBytes()
+                if (bytes != null) {
+                    call.respondBytes(bytes, ContentType("image", "x-icon"))
+                } else {
+                    call.respond(HttpStatusCode.NotFound)
+                }
             }
 
             get("/api/bootstrap") {
