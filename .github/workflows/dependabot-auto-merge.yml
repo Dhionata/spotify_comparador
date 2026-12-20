@@ -11,8 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -25,6 +24,9 @@ jobs:
       (github.event.workflow_run.event == 'pull_request' &&
        github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       merged: ${{ steps.merge.outputs.merged }}
 
@@ -49,10 +51,18 @@ jobs:
     if: needs.auto-merge.outputs.merged == 'true'
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     uses: ./.github/workflows/reusable-release.yml
     with:
       branch: main
       artifact_prefix: spotify_comparador
+      app_name: SpotifyComparador
+      app_description: 'Comparador e analisador de playlists Spotify com biblioteca local'
+      main_class: MainKt
       java_version: '21'
+      runtime_modules: 'java.base,java.desktop,java.instrument,java.logging,java.management,java.naming,java.prefs,java.scripting,java.security.jgss,java.sql,java.xml,java.net.http,jdk.crypto.ec,jdk.httpserver,jdk.charsets,jdk.unsupported'
+      java_options: ''
+      upgrade_uuid: '1b2ec7f4-918f-493a-82f8-51fa804f6b24'
       force_release: false
     secrets: inherit
