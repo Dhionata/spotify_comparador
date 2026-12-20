@@ -15,8 +15,7 @@ class PreferencesCredentialsRepository(
 
     override fun saveCredentials(clientId: String, clientSecret: String) {
         preferences.put("SPOTIFY_CLIENT_ID", clientId)
-        logger.info("SPOTIFY_CLIENT_ID : $clientId")
         preferences.put("SPOTIFY_CLIENT_SECRET", clientSecret)
-        logger.info("SPOTIFY_CLIENT_SECRET : $clientSecret")
+        logger.info("Credenciais do Spotify salvas nas preferências locais.")
     }
 }
