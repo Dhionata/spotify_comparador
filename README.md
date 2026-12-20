@@ -24,7 +24,10 @@ Acesse a página de [**Releases**](https://github.com/Dhionata/spotify_comparado
 | **Portátil Windows** | `spotify_comparador-*-windows-x64-portable.zip` | Nenhum (extraia e execute `SpotifyComparador.exe`) |
 | **Multiplataforma (Leve)** | `spotify_comparador-*.jar` | Java 21+ (`java -jar spotify_comparador-*.jar`) |
 
-> Os hashes **BLAKE3** são publicados na tabela de integridade das notas de cada Release e os hashes **SHA-256** ficam disponíveis nativamente na seção **Assets** do GitHub.
+> Os hashes **BLAKE3** são publicados na tabela de integridade das notas de cada Release, os hashes **SHA-256** ficam disponíveis nativamente na seção **Assets** do GitHub e a proveniência **SLSA / Sigstore** pode ser verificada via:
+> ```bash
+> gh attestation verify spotify_comparador-*-windows-x64-installer.msi --owner Dhionata
+> ```
 
 ---
 
@@ -55,3 +58,10 @@ Acesse a página de [**Releases**](https://github.com/Dhionata/spotify_comparado
 ## 🔒 Segurança
 
 Consulte [SECURITY.md](SECURITY.md) para boas práticas com credenciais do Spotify, verificação de integridade dos artefatos e reporte de vulnerabilidades.
+
+---
+
+## 📄 Licença
+
+Distribuído sob a licença **GNU General Public License v3.0 (GPL-3.0)**. Consulte [LICENSE](LICENSE) para detalhes.
+Você pode usar, baixar e modificar livremente, mantendo os créditos originais, o registro de alterações e a mesma licença aberta em redistribuições.

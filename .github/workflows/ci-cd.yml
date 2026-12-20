@@ -76,6 +76,7 @@ jobs:
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
+      actions: read
       id-token: write
       attestations: write
     uses: ./.github/workflows/reusable-release.yml
@@ -89,5 +90,6 @@ jobs:
       runtime_modules: 'java.base,java.desktop,java.instrument,java.logging,java.management,java.naming,java.prefs,java.scripting,java.security.jgss,java.sql,java.xml,java.net.http,jdk.crypto.ec,jdk.httpserver,jdk.charsets,jdk.unsupported'
       java_options: ''
       upgrade_uuid: '1b2ec7f4-918f-493a-82f8-51fa804f6b24'
+      signpath_project_slug: 'spotify-comparador'
       force_release: ${{ github.event_name == 'workflow_dispatch' }}
     secrets: inherit
