@@ -49,7 +49,7 @@ class CsvPlaylistSongsProviderTest {
 
     @Test
     fun `parses real downloaded liked_songs_playlist csv when available`() {
-        val downloaded = File("C:\\Users\\xiyun\\Downloads\\liked_songs_playlist.csv")
+        val downloaded = File(System.getProperty("user.home"), "Downloads/liked_songs_playlist.csv")
         if (!downloaded.exists()) return
 
         val result = provider.parseFromFile(downloaded)
