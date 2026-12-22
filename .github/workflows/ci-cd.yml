@@ -91,6 +91,5 @@ jobs:
       java_options: ''
       upgrade_uuid: '1b2ec7f4-918f-493a-82f8-51fa804f6b24'
       icon_path: 'src/main/resources/icons/app.ico'
-      signpath_project_slug: 'spotify-comparador'
       force_release: ${{ github.event_name == 'workflow_dispatch' }}
     secrets: inherit

@@ -28,8 +28,6 @@ Acesse a página de [**Releases**](https://github.com/Dhionata/spotify_comparado
 > ```bash
 > gh attestation verify spotify_comparador-*-windows-x64-installer.msi --owner Dhionata
 > ```
->
-> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Consulte nossa [Política de Assinatura de Código](CODE_SIGNING_POLICY.md).
 
 ---
 
